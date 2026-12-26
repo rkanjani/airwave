@@ -125,3 +125,7 @@ Private-provider tests are deliberately manual, optional, and outside CI. Public
 ## TV guide landing page (2026-12-26)
 
 Checked in headless Chromium with synthetic libraries, stubbed schedules and arrow keys only: 1920x1080 and 1280x720 TV mode, a 1360x820 desktop window and a 390x844 touch phone; with scores, without scores, with no schedules, with the demo library and with no live channels. Pinning, unpinning, group choice, future programmes, Back, playback return and paging were exercised. With 31,000 channels and 34,000 movies and the CPU throttled 6x, moving a row took 6 ms (median) and drawing the page 136 ms. Not observed: a real provider answer, Samsung hardware or an Apple build.
+
+## TV Shows (2026-12-26)
+
+Checked in headless Chromium with a synthetic provider (10,000 series, 34,000 movies), stubbed playback and, in 1920x1080 TV mode, arrow keys only: opening the page, search, sort and group controls, a show's seasons and versions, resuming, finishing an episode, Back to the same results, and a provider that fails then recovers. Layout was also viewed at 1360x820 and 390x844. Playback of real episodes, Samsung hardware and the Apple apps were not checked here.
