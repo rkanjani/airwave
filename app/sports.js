@@ -102,7 +102,7 @@
       (programs[x.epgId]||[]).forEach(function(p){if(p.end>from&&p.start<until&&(both(p.title,p.title+' '+(p.description||'')+' '+x.name)||both(p.title+' '+(p.description||''),'')))take(p.start<=now&&p.end>now?110:100,'guide');});
       var usable=!/^\W*(?:ended\b|end\s*[|:-])/i.test(x.name)&&!otherLeague(game.league,raw,group)&&!wrongDate(x.name,game.start);
       // A channel listing several games, or a Spanish feed, comes after the game's own channel.
-      if(usable&&score<90&&(both(x.name,x.name+' '+x.group)||both(label,x.name+' '+x.group)))take(90-(x.name.split(VERSUS).length>2?6:0)-(/\((?:esp|spa|spanish)\)/i.test(x.name)?3:0),'event');
+      if(usable&&score<90&&(both(x.name,x.name+' '+x.group)||both(label,x.name+' '+x.group)))take(90-(x.name.split(/\s(?:vs?\.?|at)\s/i).length>2||/[•;,]/.test(x.name)&&x.name.split(VERSUS).length>2?6:0)-(/\((?:esp|spa|spanish)\)/i.test(x.name)?3:0),'event');
       if(usable&&score<70&&(teamStream(game,game.home,x.name,raw+shown,group)||teamStream(game,game.away,x.name,raw+shown,group)))take(70,'team');
       if(score<60)nets.forEach(function(n){var s=networkScore(shown,n.names,cities);if(s>score){if(s<60&&n.names.some(function(k){return LOCAL.indexOf(k)>=0;})&&mentions(shown,cities))s=50;else if(s<60&&/ (new york|los angeles) /.test(shown))s=40;take(s,'network');network=n.label;}});
       if(score)out.push({item:x,score:score,index:index,reason:reason,network:network});
