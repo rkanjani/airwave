@@ -131,3 +131,35 @@ Checked in headless Chromium with synthetic libraries, stubbed schedules and arr
 Checked in headless Chromium with a synthetic provider (10,000 series, 34,000 movies), stubbed playback and, in 1920x1080 TV mode, arrow keys only: opening the page, search, sort and group controls, a show's seasons and versions, resuming, finishing an episode, Back to the same results, and a provider that fails then recovers. Layout was also viewed at 1360x820 and 390x844. Playback of real episodes, Samsung hardware and the Apple apps were not checked here.
 
 The list and eight shows were then checked on the owner's Mac against the real provider, in Chrome: 10,025 series became 7,670 shows, the first open took 3.0 s, sorts 4 to 16 ms, and no page errors appeared. It led to opening the fullest version first, showing what each version holds, and compact tiles for seasons whose pictures are missing. One MKV episode (H.264, AAC) then played for 45 s in Chrome with sound, first picture after 2.9 s, and resumed where it stopped. That test showed the relay could keep a provider stream open when the player closed while the source was still connecting; `upstreamFor` now ends it. E-AC-3 sound and Samsung playback remain untested.
+
+## Samsung stream start-up (2026-12-26)
+
+Not run on a Frame or against a real provider. A scratch harness ran `app/player.js` before and after the change against a one-stream HTTP server on loopback and a stand-in for AVPlay that follows Samsung's documented buffering rules (start at the requested seconds of media, or when the buffering timeout ends). Seconds from request to playing:
+
+| Fake provider | First channel, before → after | Switching, before → after |
+| --- | --- | --- |
+| Sends live media at real-time speed | 3.9 → 1.0 | 5.4 → 1.3 |
+| Sends 2 s of media at once | 1.9 → 1.0 | 3.4 → 1.3 |
+| Sends 5 s of media at once | 0.0 → 0.0 | 1.5 → 0.3 |
+| Real-time speed, frees the stream after 1 s | 3.9 → 1.0 | 5.4 → 2.3 |
+| Real-time speed, frees the stream after 3 s | 3.9 → 1.0 | 9.4 → 8.2 once, then 5.3 |
+
+These leave out network, redirect and decoder time. The page's own work from OK to AVPlay's `open` took 196 ms in Chromium with the CPU slowed six times and a synthetic 65,000-title library. Still to check on the Frame: that the firmware honours a 1 s buffering timeout, and that playback stays smooth after starting on a small buffer.
+
+The loading bar was checked in Chromium at 1920×1080 TV mode, 1360×820 and 390×844 with a stubbed AVPlay: connecting, a refused start, 55 % buffered, starting and shown, after which the controls hid as usual. The TV's real event order and percentages are not verified.
+
+## Channel or provider problem (2026-12-26)
+
+Checked in Chromium at 1920×1080 TV mode with a stubbed AVPlay that opens real HTTP links on a fake loopback provider. Time from OK to the final message:
+
+| Fake provider | Headline | Seconds |
+| --- | --- | --- |
+| Channel answers 405 | This channel isn't available | 0.7 |
+| Provider refuses all connections | Your provider isn't answering | 5.3 |
+| 403, account's one stream in use | Your stream is already in use | 13.7 |
+| 403, account has a free stream | Your provider refused this channel | 13.7 |
+| Channel answers 502, account service up | This channel isn't working | 13.7 |
+| Everything answers 503 | Your provider is having problems | 13.7 |
+| Channel answers 200 and sends nothing | This channel isn't sending any video | 30.6 |
+
+A provider that hangs instead of refusing takes about 14 s by the timers, covered by unit tests with a fake clock. Not run on the Frame or against a real provider, whose answers for an off-air channel may differ.
