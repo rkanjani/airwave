@@ -39,3 +39,14 @@ test('web adapter keeps static hosting usable when no private-library endpoint e
   assert.equal(request[0], '/api/library');
   assert.equal(request[1].credentials, 'same-origin');
 });
+test('a guide link is read as text whether or not it is compressed, and errors name the status', async () => {
+  const text = '<tv>' + 'é'.repeat(5000) + '</tv>', zlib = require('node:zlib');
+  const window = { DecompressionStream };
+  let body = Buffer.from(text), status = 200;
+  vm.runInNewContext(source, { window, setTimeout, clearTimeout, AbortController, ReadableStream, DecompressionStream, TextDecoder, Error, fetch: async () => new Response(status === 200 ? body : '', { status }) });
+  const read = async () => { let out = ''; await window.AirwavePlatform.readGuide('https://guide.example/a.xml', part => { out += part; }); return out; };
+  assert.equal(await read(), text);
+  body = zlib.gzipSync(body); assert.equal(await read(), text);
+  window.DecompressionStream = undefined; await assert.rejects(read(), /cannot open \.gz/);
+  status = 404; await assert.rejects(read(), /HTTP 404/);
+});

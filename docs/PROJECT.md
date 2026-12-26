@@ -3,7 +3,7 @@
 ## Product and status
 
 Airwave 0.2.0 is a development-stage player for people bringing their own media playlists.
-It provides a library home, Live TV (a channel grid and an XMLTV guide), movie browsing,
+It provides a library home, Live TV (a TV guide, which is also the landing page), movie browsing,
 favorites, search, M3U import and playback across a shared interface.
 The implementation has an original interface and artwork.
 See `NOTICE.md` for media and dependency attribution.
@@ -73,8 +73,8 @@ Apple TV -> AirwaveTV.swift (SwiftUI) -> JavaScriptCore app/core.js (parse, tidy
 
 `app/styles.css` switches between a labelled TV/desktop sidebar and, at 900px and below, a
 top bar plus five-tab bottom bar; screens of 1700px and wider scale the same layout for TV distance.
-In TV mode (Samsung, a large screen with no mouse, or `?tv=1`) the sidebar collapses to the current page's name in
-the top-left corner and opens over the dimmed page when the remote moves onto it, matching Airwave's tvOS app;
+In TV mode (Samsung, a large screen with no mouse, or `?tv=1`) the sidebar is hidden and
+opens over the dimmed page on Left at the page's edge, Back, or a mouse at the screen's left edge;
 tiles are 16:9 at 384 px and posters 248 px at 1080p, and the player drops its Back button for the remote's.
 The shared player shows a remote-scrubbable seek bar for movies and programme progress for live channels.
 The UI is shared. Apple playback picks an engine per title (`PlaybackPolicy` in `Airwave.swift`):
@@ -98,7 +98,8 @@ On Samsung, AVPlay starts once 4 s of media has buffered (Samsung's minimum; the
 progress. A failed start names its cause: the provider's stream limit, an expired or rejected account, a missing
 channel, a server or network failure, or a format the TV can't decode. For links shaped `/live/<user>/<pass>/<id>`
 (also `/movie/`, `/series/` or no prefix) the cause comes from the stream host's own `player_api.php` account report;
-otherwise from the HTTP status. A refusal that is certain is shown before AVPlay opens instead of after its 30 s timeout.
+otherwise from one request to the stream link. The check runs only after AVPlay's retries give up and the 1.5 s gap has
+passed, so it never holds a provider connection alongside the player.
 In Chrome, `app/cast.js` adds a Cast button once a device is found; while casting, the same
 controls drive the receiver and disconnecting resumes locally. iOS uses the Cast SDK's own
 button and expanded controls from the native player. macOS and Samsung do not cast.
@@ -142,6 +143,15 @@ CI runs on GitHub Actions. There is no analytics, cloud-sync or Airwave account 
   `preview`, and static or demo libraries never grab. The page requests stills only for tiles that
   stay at least 60% visible for 0.7 s, one at a time and never while the player is open, re-requests
   them every 10 minutes, and shows the frame with the logo on a plate.
+- Live TV is the landing page: a guide with pinned channels first, two hours across (90 or 60 minutes on narrower
+  screens) and the focused programme described above. Only visible rows are in the DOM; a synthetic library of 31,000
+  channels and 34,000 movies moved a row in 6 ms (median) with Chromium's CPU throttled 6x. Up and Down keep the time, Left and Right
+  step by programme and slide the window, Left past the first cell reaches the channel (Watch, Pin, Move to first
+  place) and then the menu. Back returns to now and the first row, then the menu. Channel up/down page the list.
+- Schedules load per visible channel from `player_api.php?action=get_short_epg` on the stream's own host when the link has
+  the `/live/<user>/<pass>/<id>` shape (`AirwaveGuide.Schedules`), through the relay's `/api/schedule/` for relay items.
+  Browsers without the relay need the provider to allow CORS. An XMLTV link or pasted file wins. A saved guide link (`airwave.guideUrl`, opt-out checkbox in the dialog) is read at most every 12 hours by `AirwavePlatform.readGuide` as a stream (plain or .gz), parsed by `AirwaveGuide.Listings`, matched by `matcher` (channel ID, then name, never across countries) and cached in the `airwave-guide` IndexedDB. Never ship a guide link or listings: the viewer supplies the link, and its source is credited in Settings.
+  Provider schedules and pasted guides are not stored.
 - Tiles load artwork only near the viewport, six at a time, and show the name on a
   flat tint until an image arrives or when it fails. XMLTV `<icon>` on the current
   programme replaces a live tile's image, with the channel logo on a plate; those icon
@@ -153,8 +163,8 @@ CI runs on GitHub Actions. There is no analytics, cloud-sync or Airwave account 
   underlying catalog is AES-GCM encrypted in Application Support/Airwave; the key is
   stored in Keychain. This storage is separate from the browser view's preferences.
 - Plain M3U import is limited to 5 MB/10,000 entries. Its optional remembered library
-  uses local-storage version 1 and is unencrypted. XMLTV imports are limited to 10 MB
-  and kept only for the session. Favorites/history are separate local-storage keys.
+  uses local-storage version 1 and is unencrypted. Pasted XMLTV is limited to 10 MB
+  and kept only for the session; a guide link may unpack to 150 MB and only current programmes are kept. Favorites/history are separate local-storage keys.
 - Tidy names (`airwave.tidyNames`, on unless stored `false`; Reset clears it) changes only
   what is displayed. `AirwaveCore.tidyName` strips region prefixes, divider runs, styled Unicode
   letters and all-caps, and returns the resolution (8K/4K/FHD/HD/SD) plus HDR/HEVC tags for
@@ -163,16 +173,22 @@ CI runs on GitHub Actions. There is no analytics, cloud-sync or Airwave account 
   Stored items, IDs, search and favorites still use playlist names; native and Cast playback
   receive the displayed title through the adapters' `title` option (`tests/core.test.cjs`).
 - Sports scores (`airwave.sportsLeagues`, an array of league IDs, empty by default; Reset clears it).
+  While it is empty, Home offers the leagues itself; Hide sets `airwave.scoresOffer` to false.
   For each followed league Home fetches the public scoreboard while it is open, at most once a minute
   (every 30 s while a game is live), through `AirwavePlatform.fetchText` (4 MB cap), and redraws only
   the strip. `AirwaveSports.parseScoreboard` keeps teams, scores, status, start time and broadcaster
-  names; logos must be HTTPS. Choosing a game plays the best-ranked live channel from
-  `AirwaveSports.matchChannels`: a guide programme naming both teams near the game time, then a
-  channel named for both teams, then, for NBA, WNBA and college basketball, a team stream named for
-  one side (the full team name, or a shorter name plus a league or "basketball" word in the channel
-  name or group; college nicknames never count alone), then a channel whose displayed name is the
-  broadcaster (whole name over prefix; services ending in "+" never match). With no match a dialog says what was searched
-  (`tests/sports.test.cjs`). Matching is heuristic and has only been exercised with synthetic playlists.
+  names; logos must be HTTPS. Choosing a game opens a dialog of up to 20
+  live channels ranked by `AirwaveSports.matchChannels`, each with the reason it matched: a guide
+  programme naming both teams near the game time, then a channel named for both teams (cities and
+  abbreviations count only around a "vs" or "@" with the league named), then a team stream naming one
+  side plus its league (a name pairing it with another opponent is a different game; college nicknames
+  never count alone), then the broadcaster's channel through common abbreviations (FS1, NFL Net) and
+  its local stations (sister channels such as FOX News and services ending in "+" never match).
+  Names dated away from the game, marked ENDED
+  or labelled for another league are ignored, as are divider headings and repeated name and group pairs.
+  Schools must be named in full, and local stations favour the teams' cities. Matching always uses tidied names, whatever the display setting. With no match the dialog says what
+  was searched (`tests/sports.test.cjs`). Matching is heuristic. Channels named per game match only while the library is current: a saved
+  playlist keeps old event names.
 - Bridge request IDs correlate responses; playback tokens reject stale events. Default
   native timeout is 30 seconds, document picking 5 minutes (`tests/platform.test.cjs`).
 - Casting a relay item mints one cast token through the cookie-guarded `POST /api/cast`
@@ -214,6 +230,9 @@ no earlier Git history, tag, merged PR or removal record to reconstruct here.
 | 2026-11-14 | TV remote navigation reworked (column-aware focus, Back to the sidebar, distinct focus and selection, ten-foot sizing, channel up/down); Samsung voice commands and browser voice search; native Apple TV app with dictation and Siri playback | branch `claude/tv-ux-voice-input-cc90b0` |
 | 2026-10-25 | Live tiles show a still of the channel, grabbed serially through the relay (ffmpeg) and natively on Apple (mpv), with the logo as fallback | `843add1` |
 | 2026-11-14 | Samsung AVPlay starts after 4 s of buffered media and explains failed starts, including a provider's stream limit | `6d12d97` |
+| 2026-12-25 | Choosing a score opens a list of matching channels instead of playing the first; matching covers team streams in every league, network abbreviations and local stations | branch `claude/project-thread-re16iz` |
+| 2026-12-26 | Live TV became a TV guide and the landing page, with pinned channels first, schedules loaded per visible channel and remote navigation built around it | branch `claude/project-thread-6eihez` |
+| 2026-12-26 | Pinned channels became picture cards between the scores and the guide; pages dropped headings and totals, and Movies gained search and sorting | branch `claude/project-thread-6eihez` |
 
 The initial import is evidence of the current implementation, not a claim that all its
 features were originally written in that commit. Pre-import observations are recorded
@@ -251,7 +270,7 @@ in `VERIFICATION.md`; their private test data and screenshots are deliberately a
 ## Removed and abandoned
 
 The interface redesign removed `app/assets/horizon.svg` (decorative placeholder artwork) and
-folded the separate Guide destination into Live TV as a Channels / Guide switch. No other
+folded the separate Guide destination into Live TV as a Channels / Guide switch. The guide then replaced both that switch and the shelf-based Home page. No other
 tracked files or shipped features have been removed.
 Two AVPlayer start-up ideas were measured and dropped in `76cdad6`: serving the first playlist from a single
 fetch through a resource loader (no faster against a live-style test stream) and disabling
@@ -270,7 +289,7 @@ catalogs, device exports, user-specific verification details or credential-beari
 3. Apple TV (`Airwave-tvOS`) has run only in the simulator with synthetic streams; device playback, dictation and Siri are unverified. Focus returns to the tile that started playback, not the last channel surfed to. Resuming a movie needs a source that honours HTTP Range; when one does not, the Apple TV player says it is starting from the beginning (the web and macOS/iOS players restart silently). Building needs Xcode's tvOS platform component. It has no XMLTV guide, sports scores, live tile stills or casting yet, and Siri "play X in Airwave" would need media intents. Samsung voice commands are tested against a stub only.
 4. Physical Samsung/iPhone playback, remote behavior, certificates and store distribution
    remain unverified. The Apple build commands compile without signing; no CI Apple job exists.
-5. Series episode resolution, provider refresh/login UI, automatic provider guide population, catch-up, DVR,
+5. Series episode resolution, provider refresh/login UI, schedules for private libraries on Apple (the bridge has no schedule request), catch-up, DVR,
    multiview, DRM integration and cloud sync are not implemented.
 6. Apple targets play MKV/AVI and raw MPEG-TS through mpv (MPVKit 1.0.0); the browser and Samsung
    still need a remux/transcode strategy for those, and imported-library count is not a compatibility

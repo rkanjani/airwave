@@ -132,7 +132,8 @@ enum SourceKeychain {
     var favoriteItems: [TVItem] { let set = Set(favorites); return items.filter { set.contains($0.id) } }
     var continueWatching: [TVItem] {
         let byID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        return history.filter { resumable($0.key) }.sorted { $0.value.updated > $1.value.updated }.compactMap { byID[$0.key] }.filter { !$0.live }
+        // Half-watched films and recently watched channels, most recent first, as on the other platforms.
+        return history.sorted { $0.value.updated > $1.value.updated }.compactMap { byID[$0.key] }.filter { $0.live || resumable($0.id) }
     }
     var recent: [TVItem] {
         let byID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -198,7 +199,7 @@ enum SourceKeychain {
             let catalog = try catalogData(data, base: http.url ?? url, name: custom)
             try apply(catalog, demo: false)
             try store.write(catalog); SourceKeychain.write(text)
-            notice = "\(items.count.formatted()) titles loaded."
+            notice = "Library loaded."
             return nil
         } catch let error as TVError { return error.message }
         catch { return "Could not reach the source. Check the link and your connection." }
@@ -438,7 +439,7 @@ struct TVRoot: View {
     }
 }
 
-// A short confirmation at the bottom of the screen ("Added to favorites", "128 titles loaded").
+// A short confirmation at the bottom of the screen ("Added to favorites", "Library loaded").
 struct TVNotice: View {
     @EnvironmentObject var library: TVLibrary
     var body: some View {
@@ -586,8 +587,8 @@ struct TVBrowse: View {
                     if groups.count > 1 {
                         ScrollView(.horizontal, showsIndicators: false) {
                             LazyHStack(spacing: 20) {
-                                TVChip(title: "All", count: all.count, selected: group == nil) { group = nil }
-                                ForEach(groups, id: \.self) { g in TVChip(title: library.groupName(g), count: all.filter { $0.group == g }.count, selected: group == g) { group = g } }
+                                TVChip(title: "All", selected: group == nil) { group = nil }
+                                ForEach(groups, id: \.self) { g in TVChip(title: library.groupName(g), selected: group == g) { group = g } }
                             }.padding(.horizontal, 80).padding(.vertical, 20)
                         }.focusSection()
                     }
@@ -601,12 +602,12 @@ struct TVBrowse: View {
 }
 
 struct TVChip: View {
-    let title: String, count: Int, selected: Bool, action: () -> Void
+    let title: String, selected: Bool, action: () -> Void
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 if selected { Image(systemName: "checkmark") }
-                Text(title); Text(count.formatted()).foregroundStyle(.secondary)
+                Text(title)
             }.font(.system(size: 24, weight: selected ? .semibold : .regular))
         }
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -645,7 +646,7 @@ struct TVSettings: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 48) {
-                TVSetting(title: "Library", detail: "\(library.name) · \(library.items.count.formatted()) titles", note: library.isDemo ? "Demo library" : "Saved encrypted on this Apple TV") {
+                TVSetting(title: "Library", detail: library.isDemo ? "Demo library" : "Your library", note: library.isDemo ? "" : "Saved encrypted on this Apple TV") {
                     Button("Add library or playlist") { adding = true }
                     if library.hasSource { Button(library.loading ? "Loading…" : "Reload from source") { Task { await library.reload() } }.disabled(library.loading) }
                 }
