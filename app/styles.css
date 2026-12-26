@@ -19,8 +19,8 @@ button:focus,input:focus,textarea:focus,select:focus,[tabindex]:focus{outline:3p
 .nav-spacer{flex:1;min-height:1.5rem}#topbar{display:none}
 main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 .page{padding:1.75rem var(--gutter) 3rem}.page-header{display:flex;align-items:center;gap:1rem}.page-header>:not(h1){margin-bottom:1.25rem}.page-header .header-actions{flex:1;justify-content:flex-end;min-width:0}
-/* The menu already names the page, so its heading is only for screen readers. */
-.page-header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.page-header .clock{color:var(--muted);font-size:.9375rem;padding-top:.25rem}
+/* A page's heading is only for screen readers. */
+.page-header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .header-actions{display:flex;align-items:center;gap:.75rem;flex:none}
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.75rem}.section-head h2{font-size:1rem;font-weight:600}
 .shelf{margin-top:2rem}.page-header+.shelf{margin-top:0}
@@ -81,7 +81,7 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 
 /* Live TV, the landing page: scores, pinned cards, then the guide, whose channel rows scroll on their own. On a TV the page
    is one screen, and .in-guide gives all of it to the guide. The focused programme is described above, times run across, and the now line wears the accent. --guide-pitch is one row with its gap; app.js reads it. */
-.page-home{display:flex;flex-direction:column;padding-bottom:1rem}.tv .page-home{height:100vh}.page-home>*{flex:none}.page-home .clock{display:none}
+.page-home{display:flex;flex-direction:column;padding-bottom:1rem}.tv .page-home{height:100vh}.page-home>*{flex:none}
 .guide{--guide-pitch:4rem;position:relative;display:flex;flex-direction:column}.page-home>.guide{height:calc(100vh - 12rem);min-height:18rem}.tv .page-home>.guide{flex:1 1 0;height:auto;min-height:12rem}
 .pins{margin-bottom:.75rem}.pins h2{margin-bottom:.125rem;color:var(--muted);font-size:.875rem;font-weight:500}.pins .scores-note{min-height:3.25rem}.pins .scores-note[hidden],.pins .cards[hidden],.pins h2[hidden]{display:none}.tv .pins{margin-bottom:0}.tv .pins h2{font-size:1rem}.tv .pins .cards{gap:1rem;margin:0 -.75rem;padding:.625rem .75rem .5rem}.tv .pins .card{flex-basis:13.5rem}.tv .pins .art{height:7.594rem}.tv .pins .card-info{padding-top:.625rem}.tv .pins .card:focus .art{transform:scale(1.04)}
 .tv .has-cards:not(.in-guide) .guide-detail,.page-home.in-guide .scores,.page-home.in-guide .pins{display:none}
@@ -180,24 +180,22 @@ html.video-plane #shell{visibility:hidden}
 /* Ten-foot screens: the same layout, scaled for distance, with room for TV overscan and no text below about 19 px. */
 @media(min-width:1700px){html{font-size:24px}:root{--sidebar:14.5rem;--gutter:2.75rem}#rail{padding:2.25rem 1rem 2rem 1.5rem}.page{padding-top:2.25rem;padding-bottom:4rem}
 .card-sub,.row-main small,.game-top,.game-tv,.programme small,.timeline,.footnotes,.keyboard-hint,.about,.setting-panel small,.dialog .hint,#player-meta,.live-bar,.seek-times{font-size:.8125rem}.badge{font-size:.75rem}}
-/* TV mode (html.tv): laid out like a living-room app. The menu is the current page's name in the top-left corner until
+/* TV mode (html.tv): laid out like a living-room app. The menu is hidden until
    focus moves onto it (Left from the first tile, or Back), then it opens over the dimmed page. Tiles are 16:9 at 384 px and
    posters 248 px at 1080p, the focused one lifted with a white ring, its row-mates dimmed. The player keeps its controls
    for the remote but drops the Back button (the remote has one) and sits on scrims. */
-.tv main{margin-left:0}.tv .page{padding:6rem 4rem 4rem}.tv .setting{padding:1.25rem 0}
-.tv main:before{content:"";position:fixed;z-index:11;top:0;right:0;left:0;height:6rem;background:var(--ground)}
-.tv .card,.tv .game,.tv .row,.tv .chip,.tv .button,.tv .segmented button,.tv .searchbox input,.tv .load-more{scroll-margin:8.5rem 3rem 3rem}
-.tv #rail{top:2rem;left:4rem;right:auto;bottom:auto;width:auto;height:auto;padding:0;border:0;background:none;overflow:visible;z-index:12;transition:opacity .15s}
-.tv #rail:not(.open):not(:hover)>*:not(.active){display:none}
-.tv #rail:not(.open):not(:hover) .nav-button.active{width:auto;min-height:2.667rem;padding:0 1.167rem 0 .833rem;gap:.583rem;border-radius:999px;background:#333;color:#fff;font-size:1.0833rem;font-weight:600}
-.tv #rail:not(.open):not(:hover) .nav-button.active:before{content:"";flex:none;width:.5rem;height:.5rem;margin:0 .25rem 0 .2rem;border-left:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;transform:rotate(45deg)}
+.tv main{margin-left:0}.tv .page{padding:2.25rem 4rem 4rem}.tv .setting{padding:1.25rem 0}
+.tv .card,.tv .game,.tv .row,.tv .chip,.tv .button,.tv .segmented button,.tv .searchbox input,.tv .load-more{scroll-margin:3.5rem 3rem 3rem}
+.tv #rail{top:2rem;left:0;right:auto;bottom:2rem;width:1.5rem;height:auto;padding:0;border:0;background:none;overflow:hidden;z-index:12}
+.tv #rail:not(.open):not(:hover)>*{opacity:0}.tv #rail:not(.open):not(:hover)>*:not(.active){display:none}
+/* The closed menu shows nothing on a TV: Left at the edge opens it. With a mouse, a faint mark shows where to point. */
+@media(hover:hover) and (pointer:fine){.tv #rail:not(.open):not(:hover):after{content:"";position:absolute;top:50%;left:.35rem;width:.2rem;height:3rem;margin-top:-1.5rem;border-radius:1rem;background:#555}}
 .tv #rail.open,.tv #rail:hover{left:2rem;bottom:2rem;width:17.5rem;padding:1.25rem .833rem;border-radius:1.5rem;background:#1c1c1c;box-shadow:0 1.25rem 3.333rem rgba(0,0,0,.8)}
 .tv #rail.open .nav-button,.tv #rail:hover .nav-button{min-height:3rem;padding:0 1rem;gap:.833rem;font-size:1.1667rem}.tv #rail .nav-button svg{width:1.333rem;height:1.333rem}
 .tv #rail .nav-button.active{background:#2e2e2e;color:#fff}.tv #rail .nav-button:focus{background:#fff;color:#000}
 .tv main{transition:opacity .2s}.tv.nav-open main{opacity:.35}
-/* On a TV the page's controls share the top line with the menu button. */
-.tv .page-header{position:absolute;z-index:12;top:2.03rem;right:4rem;height:2.6rem}.tv .page-header>:not(h1){margin-bottom:0}.tv .page-search .page-header{left:15rem}.tv .page-search .searchbox{flex:1;max-width:none}.tv .page-header .searchbox{height:2.6rem}.tv .guide-times{display:none}.tv .page-home .clock{display:block}
-.tv .page-home .games{gap:.5rem;margin-top:-.25rem;padding-top:.25rem;padding-bottom:.25rem}.detail-channel .badges:first-child{margin-left:0}.tv .page-home{padding:6.25rem 4rem 1.25rem}.tv .guide{--guide-pitch:3.75rem}.tv{--guide-col:14rem}.tv .guide-head{min-height:3rem}.tv .guide-channel{font-size:1rem}.tv .programme strong{font-size:1rem}.tv .timeline{color:var(--muted);font-size:.9167rem}.tv .programme small{font-size:.8333rem}.tv .guide-events,.tv .guide-channel{border-radius:.5rem}
+.tv .page-search .searchbox{flex:1;max-width:none}.tv .header-actions .searchbox{height:2.6rem}.tv .guide-times{display:none}
+.tv .page-home .games{gap:.5rem;margin-top:-.25rem;padding-top:.25rem;padding-bottom:.25rem}.detail-channel .badges:first-child{margin-left:0}.tv .page-home{padding:2.25rem 4rem 1.25rem}.tv .guide{--guide-pitch:3.75rem}.tv{--guide-col:14rem}.tv .guide-head{min-height:3rem}.tv .guide-channel{font-size:1rem}.tv .programme strong{font-size:1rem}.tv .timeline{color:var(--muted);font-size:.9167rem}.tv .programme small{font-size:.8333rem}.tv .guide-events,.tv .guide-channel{border-radius:.5rem}
 .tv .guide-detail{height:7.25rem;margin-bottom:.75rem}.tv .guide-detail h2{font-size:1.8333rem;font-weight:700}.tv .detail-channel,.tv .detail-side{font-size:1rem}.tv .detail-text{font-size:.9583rem}
 .tv .detail-keys{display:block;margin-top:auto;padding-bottom:.25rem;font-size:.875rem;color:var(--muted)}.tv .detail-keys b{display:inline-block;min-width:1.5rem;margin:0 .25rem 0 .75rem;padding:.1rem .4rem;border:1px solid var(--control);border-radius:.3rem;color:#fff;font-size:.75rem;font-weight:600;text-align:center}
 
@@ -221,7 +219,7 @@ html.video-plane #shell{visibility:hidden}
 #rail{top:auto;right:0;bottom:0;left:0;width:100%;height:auto;flex-direction:row;padding:.375rem .25rem calc(.375rem + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:#0c0c0c;overflow:visible}
 #rail .brand,#rail .nav-spacer,#rail .nav-utility{display:none}
 .nav-button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:.25rem;min-height:3.5rem;margin:0;padding:0;border-radius:12px;font-size:.6875rem;color:var(--faint)}.nav-button svg{width:1.375rem;height:1.375rem}.nav-button.active{background:none;color:#fff;font-weight:500}.nav-button span{white-space:nowrap}
-.page{padding-top:1.25rem}.page-header{flex-wrap:wrap}.page-header .clock{display:none}
+.page{padding-top:1.25rem}.page-header{flex-wrap:wrap}
 .actions .button{flex:1 1 auto}
 .card{flex-basis:11.5rem}.game{flex-basis:13.5rem}.art{height:6.5rem}.card.movie{flex-basis:8.75rem}.movie .art{height:13rem}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem .75rem}.grid.movies{grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr))}.art-name{font-size:1rem}
 .rows,.rows.four{grid-template-columns:minmax(0,1fr)}.rows.four{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
@@ -239,7 +237,7 @@ html.video-plane #shell{visibility:hidden}
 .tv #topbar{display:none}.tv main{padding-bottom:0}
 .tv #rail{flex-direction:column;border-top:0}.tv #rail .nav-button{flex:none;flex-direction:row;justify-content:flex-start;width:100%;border-radius:999px}.tv #rail .nav-button span{white-space:nowrap}
 .tv #rail.open .brand,.tv #rail:hover .brand{display:block}.tv #rail.open .brand,.tv #rail:hover .brand{display:flex}.tv #rail.open .nav-spacer,.tv #rail:hover .nav-spacer{display:block}
-.tv #rail.open .nav-utility,.tv #rail:hover .nav-utility{display:flex}.tv #rail.open,.tv #rail:hover{overflow-y:auto}.tv #rail:not(.open):not(:hover) .nav-button.active{width:auto}
+.tv #rail.open .nav-utility,.tv #rail:hover .nav-utility{display:flex}.tv #rail.open,.tv #rail:hover{overflow-y:auto}
 @media(max-width:600px){:root{--guide-col:6rem}.guide-now{display:none}.page-header .segmented{flex:1}.segmented button{flex:1;text-align:center}.timeline{font-size:.75rem}}
 /* Samsung 2021 Chromium: preserve spacing when flex gap is unavailable. */
 .no-flex-gap .brand>*+*,.no-flex-gap .nav-button>*+*,.no-flex-gap .button>*+*,.no-flex-gap .chip>*+*,.no-flex-gap .searchbox>*+*{margin-left:.625rem}.no-flex-gap .live-mark:before{margin-right:.5rem}
