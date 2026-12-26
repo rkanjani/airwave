@@ -163,16 +163,22 @@ CI runs on GitHub Actions. There is no analytics, cloud-sync or Airwave account 
   Stored items, IDs, search and favorites still use playlist names; native and Cast playback
   receive the displayed title through the adapters' `title` option (`tests/core.test.cjs`).
 - Sports scores (`airwave.sportsLeagues`, an array of league IDs, empty by default; Reset clears it).
+  While it is empty, Home offers the leagues itself; Hide sets `airwave.scoresOffer` to false.
   For each followed league Home fetches the public scoreboard while it is open, at most once a minute
   (every 30 s while a game is live), through `AirwavePlatform.fetchText` (4 MB cap), and redraws only
   the strip. `AirwaveSports.parseScoreboard` keeps teams, scores, status, start time and broadcaster
-  names; logos must be HTTPS. Choosing a game plays the best-ranked live channel from
-  `AirwaveSports.matchChannels`: a guide programme naming both teams near the game time, then a
-  channel named for both teams, then, for NBA, WNBA and college basketball, a team stream named for
-  one side (the full team name, or a shorter name plus a league or "basketball" word in the channel
-  name or group; college nicknames never count alone), then a channel whose displayed name is the
-  broadcaster (whole name over prefix; services ending in "+" never match). With no match a dialog says what was searched
-  (`tests/sports.test.cjs`). Matching is heuristic and has only been exercised with synthetic playlists.
+  names; logos must be HTTPS. Choosing a game opens a dialog of up to 20
+  live channels ranked by `AirwaveSports.matchChannels`, each with the reason it matched: a guide
+  programme naming both teams near the game time, then a channel named for both teams (cities and
+  abbreviations count only around a "vs" or "@" with the league named), then a team stream naming one
+  side plus its league (a name pairing it with another opponent is a different game; college nicknames
+  never count alone), then the broadcaster's channel through common abbreviations (FS1, NFL Net) and
+  its local stations (sister channels such as FOX News and services ending in "+" never match).
+  Names dated away from the game, marked ENDED
+  or labelled for another league are ignored, as are divider headings and repeated name and group pairs.
+  Schools must be named in full, and local stations favour the teams' cities. Matching always uses tidied names, whatever the display setting. With no match the dialog says what
+  was searched (`tests/sports.test.cjs`). Matching is heuristic. Channels named per game match only while the library is current: a saved
+  playlist keeps old event names.
 - Bridge request IDs correlate responses; playback tokens reject stale events. Default
   native timeout is 30 seconds, document picking 5 minutes (`tests/platform.test.cjs`).
 - Casting a relay item mints one cast token through the cookie-guarded `POST /api/cast`
@@ -214,6 +220,7 @@ no earlier Git history, tag, merged PR or removal record to reconstruct here.
 | 2026-11-14 | TV remote navigation reworked (column-aware focus, Back to the sidebar, distinct focus and selection, ten-foot sizing, channel up/down); Samsung voice commands and browser voice search; native Apple TV app with dictation and Siri playback | branch `claude/tv-ux-voice-input-cc90b0` |
 | 2026-10-25 | Live tiles show a still of the channel, grabbed serially through the relay (ffmpeg) and natively on Apple (mpv), with the logo as fallback | `843add1` |
 | 2026-11-14 | Samsung AVPlay starts after 4 s of buffered media and explains failed starts, including a provider's stream limit | `6d12d97` |
+| 2026-12-25 | Choosing a score opens a list of matching channels instead of playing the first; matching covers team streams in every league, network abbreviations and local stations | branch `claude/project-thread-re16iz` |
 
 The initial import is evidence of the current implementation, not a claim that all its
 features were originally written in that commit. Pre-import observations are recorded
