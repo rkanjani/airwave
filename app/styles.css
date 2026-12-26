@@ -60,6 +60,13 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 .named{display:flex;align-items:center;min-width:0}.named strong{min-width:0}.guide-channel .badges{margin-left:.375rem}.dialog h2 .badges{margin-left:.75rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));align-items:start;gap:1.5rem 1rem}.grid .card{width:100%}.grid.movies{grid-template-columns:repeat(auto-fill,minmax(10rem,1fr))}
 
+/* One show: poster, plot and actions above its seasons and episodes. */
+.shows-wait{padding:2rem 0;color:var(--muted);font-size:.9375rem}
+.show-head{display:flex;gap:2rem;margin-bottom:1.75rem}.show-poster{flex:none;width:11rem;height:16.5rem}.show-about{display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0}.show-about h1{font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}.show-about h1 .badges{margin-left:.75rem}
+.show-plot{display:-webkit-box;max-width:52rem;margin-top:.75rem;color:var(--muted);font-size:.9375rem;line-height:1.5;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3}.show-about .actions{margin-top:1.25rem}.show-about .button{max-width:100%}.show-about .button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.episodes .art-name{font-size:1.75rem;color:var(--muted)}.episodes.plain .art{height:3.25rem;align-items:center;padding:0 .875rem}.episodes.plain .art-name{font-size:1.25rem}.track .row-main{padding:.5rem 0}.track .row-main small{color:var(--muted)}
+.art-done{position:absolute;z-index:1;right:.5rem;bottom:.5rem;display:flex;align-items:center;justify-content:center;width:1.5rem;height:1.5rem;border-radius:50%;background:rgba(0,0,0,.72)}.art-done svg{width:.875rem;height:.875rem}
+
 /* Filters */
 .chips{display:flex;gap:.5rem;margin:0 -.375rem 1.25rem;padding:.375rem;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{display:inline-flex;align-items:center;gap:.5rem;flex:none;min-height:2.25rem;padding:0 1rem;border:1px solid var(--control);border-radius:999px;font-size:.875rem;white-space:nowrap}.chip:hover{background:var(--raised)}
@@ -204,6 +211,7 @@ html.video-plane #shell{visibility:hidden}
 .tv .cards{gap:1.667rem;margin:0 -1.25rem;padding:1.25rem 1.25rem 1rem}.tv .card{flex-basis:16rem;border-radius:.667rem}.tv .art{height:9rem;border-radius:.667rem}.tv .art-name{font-size:1.333rem}
 .tv .card.movie{flex-basis:10.333rem}.tv .movie .art{height:15.5rem}
 .tv .grid{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:2.333rem 1.667rem;padding-top:.75rem}.tv .grid.movies{grid-template-columns:repeat(auto-fill,minmax(10.333rem,1fr))}
+.tv .show-head{gap:2.333rem;margin-bottom:1.25rem}.tv .show-poster{width:9.5rem;height:14.25rem}.tv .show-about h1{font-size:2.333rem}.tv .show-plot{max-width:46rem;font-size:1rem}.tv .shows-wait{font-size:1.0833rem}.tv .show-head .button{scroll-margin:20rem 3rem 3rem}.tv .seasons{margin-bottom:.25rem}.tv .episodes.plain{gap:1.5rem 1.667rem}.tv .episodes.plain .art{height:3.5rem}.tv .sort-dialog.versions{width:34rem}
 .tv .art{transition:transform .15s,filter .15s,opacity .15s}.tv .card:focus .art{transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 1.25rem 2.5rem rgba(0,0,0,.7)}.tv .cards:focus-within .card:not(:focus) .art,.tv .grid:focus-within .card:not(:focus) .art{opacity:.8}
 .tv .card-info{padding:.833rem 0 0}.tv .footnotes,.tv .keyboard-hint,.tv .card-sub{color:var(--muted)}.tv .card-title{font-size:1.0833rem;font-weight:600}.tv .card-sub{font-size:.9167rem}.tv .card:focus .card-sub{color:var(--muted)}
 .tv .chip,.tv .segmented button{min-height:2.333rem;padding:0 1.167rem;font-size:1rem}.tv .chips{margin-bottom:1rem}
@@ -240,9 +248,11 @@ html.video-plane #shell{visibility:hidden}
 .tv #rail.open .brand,.tv #rail:hover .brand{display:block}.tv #rail.open .brand,.tv #rail:hover .brand{display:flex}.tv #rail.open .nav-spacer,.tv #rail:hover .nav-spacer{display:block}
 .tv #rail.open .nav-utility,.tv #rail:hover .nav-utility{display:flex}.tv #rail.open,.tv #rail:hover{overflow-y:auto}
 @media(max-width:600px){:root{--guide-col:6rem}.guide-now{display:none}.page-header .segmented{flex:1}.segmented button{flex:1;text-align:center}.timeline{font-size:.75rem}}
+@media(max-width:600px){.show-head{gap:1rem}.show-poster{width:7rem;height:10.5rem}.show-about{justify-content:flex-start}.show-about h1{font-size:1.375rem}.show-plot{font-size:.8125rem;-webkit-line-clamp:4}}
 /* Samsung 2021 Chromium: preserve spacing when flex gap is unavailable. */
 .no-flex-gap .brand>*+*,.no-flex-gap .nav-button>*+*,.no-flex-gap .button>*+*,.no-flex-gap .chip>*+*,.no-flex-gap .searchbox>*+*{margin-left:.625rem}.no-flex-gap .live-mark:before{margin-right:.5rem}
 .no-flex-gap .actions>*+*,.no-flex-gap .player-buttons>*+*,.no-flex-gap .header-actions>*+*,.no-flex-gap .player-top>*+*{margin-left:.75rem}.no-flex-gap .cards>*+*{margin-left:1rem}.no-flex-gap .chips>*+*,.no-flex-gap .segmented>*+*{margin-left:.5rem}
 .no-flex-gap .row>*+*,.no-flex-gap .setting-panel>*+*,.no-flex-gap .live-top>*+*,.no-flex-gap .section-head>*+*,.no-flex-gap .page-header>*+*,.no-flex-gap .row-top>*+*{margin-left:1rem}.no-flex-gap .live-bar>*+*{margin-left:.875rem}
+.no-flex-gap .show-head>*+*{margin-left:2rem}
 .no-flex-gap .team>*+*{margin-left:.625rem}.no-flex-gap .game-top>*+*{margin-left:.75rem}.no-flex-gap .game-status.live:before{margin-right:.375rem}.no-flex-gap .league-chips>*{margin-bottom:.5rem}
 .no-flex-gap .page-home .team>*+*{margin-left:.5rem}.no-flex-gap .page-home .games>*+*{margin-left:.5rem}.no-flex-gap .guide-detail>*+*{margin-left:2rem}.no-flex-gap .page-home .game-top>*+*{margin:.125rem 0 0}

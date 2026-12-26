@@ -5,6 +5,9 @@ function preview(url){const path='/api/preview/'+crypto.randomBytes(18).toString
 // Live links that name an account and a stream can also say what is on next (scripts/serve.cjs answers from this map).
 function schedule(url){const source=scheduleUrl(url);if(!source)return undefined;const path='/api/schedule/'+crypto.randomBytes(18).toString('hex')+'.json';schedules.set(path,source);return path;}
 const items=data.items.map(x=>{let url=x.url;if(x.kind==='live')url=url.replace(/\.ts(?=\?|$)/i,'.m3u8');return {id:x.id,name:x.name,kind:x.kind,group:x.group,epgId:x.epgId,color:x.color,favorite:!!x.favorite,url:register(url,x.kind==='live'?'hls':'media'),logo:register(x.logo,'image'),preview:withPreviews&&x.kind==='live'&&/^https?:\/\//i.test(url)?preview(url):undefined,schedule:x.kind==='live'?schedule(x.url):undefined};});
-seeding=false;return {snapshot:{version:2,name:data.name,private:true,items},resources,previews,schedules,register};}
+seeding=false;
+// Catalog links found later (TV shows) stay registered like the library's own; only links met during playback are evicted.
+function keep(url,kind){seeding=true;try{return register(url,kind);}finally{seeding=false;}}
+return {snapshot:{version:2,name:data.name,private:true,items},resources,previews,schedules,register,keep};}
 function rewriteManifest(text,base,register){if(!text.trimStart().startsWith('#EXTM3U'))throw new Error('Source did not return an HLS playlist');return text.split(/\r?\n/).map(line=>{if(!line.trim())return line;if(line[0]==='#')return line.replace(/URI="([^"]+)"/g,(_,value)=>'URI="'+register(new URL(value,base).href,/\.m3u8(?:\?|$)/i.test(value)?'hls':'media')+'"');const url=new URL(line.trim(),base).href;return register(url,/\.m3u8(?:\?|$)/i.test(url)?'hls':'media');}).join('\n');}
 module.exports={makeLibrary,rewriteManifest};
