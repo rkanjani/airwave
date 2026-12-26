@@ -84,7 +84,7 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 .page-home{display:flex;flex-direction:column;padding-bottom:1rem}.tv .page-home{height:100vh}.page-home>*{flex:none}.page-home .clock{display:none}
 .guide{--guide-pitch:4rem;position:relative;display:flex;flex-direction:column}.page-home>.guide{height:calc(100vh - 12rem);min-height:18rem}.tv .page-home>.guide{flex:1 1 0;height:auto;min-height:12rem}
 .pins{margin-bottom:.75rem}.pins h2{margin-bottom:.125rem;color:var(--muted);font-size:.875rem;font-weight:500}.pins .scores-note{min-height:3.25rem}.pins .scores-note[hidden],.pins .cards[hidden],.pins h2[hidden]{display:none}.tv .pins{margin-bottom:0}.tv .pins h2{font-size:1rem}.tv .pins .cards{gap:1rem;margin:0 -.75rem;padding:.625rem .75rem .5rem}.tv .pins .card{flex-basis:13.5rem}.tv .pins .art{height:7.594rem}.tv .pins .card-info{padding-top:.625rem}.tv .pins .card:focus .art{transform:scale(1.04)}
-.tv .page-home:not(.in-guide) .guide-detail,.in-guide .scores,.in-guide .pins{display:none}
+.tv .has-cards:not(.in-guide) .guide-detail,.in-guide .scores,.in-guide .pins{display:none}
 .guide-head{display:grid;grid-template-columns:var(--guide-col) minmax(0,1fr);gap:var(--guide-gap);align-items:center;flex:none;min-height:3.25rem;padding:.25rem 0}
 .guide-head{position:relative}.guide-times{position:absolute;right:0;top:50%;display:flex;align-items:center;transform:translateY(-50%);background:var(--ground)}.guide-corner{min-width:0}.filter-button{justify-content:space-between;width:100%;min-height:2.5rem;padding:0 1rem;font-size:.875rem}.filter-button span{min-width:0;overflow:hidden;text-overflow:ellipsis}.header-actions .filter-button{width:auto;min-width:11rem;max-width:20rem}
 .timeline{display:flex;color:var(--muted);font-size:.8125rem}.timeline span{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:.125rem}
@@ -231,7 +231,7 @@ html.video-plane #shell{visibility:hidden}
 .player-buttons{flex-wrap:wrap}.player-buttons .spacer{flex-basis:100%;height:0}.player-buttons .button{flex:1 1 auto}#player-ui:after{height:17rem}
 #toast{bottom:calc(6rem + env(safe-area-inset-bottom));font-size:.8125rem;text-align:center}
 }
-.tv .in-guide .guide-detail{display:flex}
+.tv .guide-detail{display:flex}
 @media(max-width:900px){html:not(.tv) .page-home .scores-offer p{display:none}}
 /* TV mode keeps its own menu at any width: a TV (or ?tv=1 in a narrow window) never takes the phone's tab bar. */
 .tv #topbar{display:none}.tv main{padding-bottom:0}
