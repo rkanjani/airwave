@@ -3,7 +3,7 @@
   // Own every callback by playback generation. Closing or switching invalidates old work.
   function Player(options){this.native=typeof window!=='undefined'&&window.AirwavePlatform&&window.AirwavePlatform.native;this.hls=null;this.video=options.video;this.av=options.av||null;this.emit=options.emit||function(){};this.title=options.title||function(item){return item.name;};this.isFavorite=options.isFavorite||function(){return false;};this.diagnose=options.diagnose||null;this.gap=options.gap!=null?options.gap:1500;this.retryDelay=options.retryDelay!=null?options.retryDelay:4000;this.avOpen=false;this.avClosed=0;this.generation=0;this.active=false;this.preparing=false;this.timer=null;this.resumeAt=0;this.listeners=[];}
   Player.prototype.close=function(){
-    if(this.native&&this.active)window.AirwavePlatform.request('stop').catch(function(){});if(this.hls){this.hls.destroy();this.hls=null;}this.generation++;this.active=false;clearTimeout(this.timer);this.timer=null;
+    if(this.native&&this.active)window.AirwavePlatform.request('stop').catch(function(){});if(this.hls){this.hls.destroy();this.hls=null;}this.generation++;this.active=false;clearTimeout(this.timer);clearTimeout(this.slow);this.timer=null;
     this.release();
     if(this.video){this.listeners.forEach(function(x){this.video.removeEventListener(x[0],x[1]);},this);this.listeners=[];this.video.pause();this.video.removeAttribute('src');this.video.load();}
     this.preparing=false;this.emit('subtitle','');
@@ -27,10 +27,11 @@
     if(this.native){window.__airwaveNativePlayback=function(event,data,token){if(token===g&&alive())self.emit(event,data);};window.AirwavePlatform.request('play',{url:item.url,id:item.id,kind:item.kind,resume:this.resumeAt,token:g,title:this.title(item),favorite:!!this.isFavorite(item)}).then(function(){if(alive()){self.preparing=false;}}).catch(fail);return;}
     this.timer=setTimeout(function(){fail('timeout');},limit*1000);this.emit('loading','Connecting…');
     if(this.av){this.connect(item.url,alive,fail,2,0);return;}
+    this.slow=setTimeout(function(){if(alive()&&self.preparing)self.emit('loading','Still connecting. The provider may be freeing the last stream…');},10000);
     var v=this.video;
     function listen(name,fn){v.addEventListener(name,fn);self.listeners.push([name,fn]);}
     listen('loadedmetadata',function(){if(!alive())return;if(self.resumeAt>0&&isFinite(v.duration)&&self.resumeAt<v.duration)v.currentTime=self.resumeAt;});
-    listen('playing',function(){if(alive()){clearTimeout(self.timer);self.preparing=false;self.emit('playing');}});
+    listen('playing',function(){if(alive()){clearTimeout(self.timer);clearTimeout(self.slow);self.preparing=false;self.emit('playing');}});
     listen('waiting',function(){if(alive())self.emit('loading','Buffering…');});
     listen('pause',function(){if(alive())self.emit('paused');});
     listen('timeupdate',function(){if(alive())self.emit('time',{time:v.currentTime,duration:v.duration});});
