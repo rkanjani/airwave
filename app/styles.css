@@ -102,6 +102,9 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 .dialog textarea{height:8.75rem;resize:vertical;font-size:.8125rem;line-height:1.5}.dialog input::placeholder,.dialog textarea::placeholder{color:var(--faint)}
 .dialog .check{display:flex;gap:.75rem;align-items:center;font-weight:400;line-height:1.5}.check input{width:1.25rem;height:1.25rem;accent-color:#fff}.dialog .hint{margin-top:.5rem;font-size:.8125rem;color:var(--faint)}
 .dialog .error{min-height:1.25rem;color:#ff8a9a;font-size:.875rem}.dialog .actions{margin-top:1.5rem}.dialog.stacked .actions{flex-direction:column;align-items:stretch}.dialog.stacked .button{min-height:3.25rem;font-size:1rem}
+/* Channels for a game: the list scrolls inside the dialog so the game and the buttons stay in view. */
+.game-dialog{display:flex;flex-direction:column;overflow:hidden}.game-dialog>*{flex:none}.game-dialog .game-channels{flex:0 1 auto;min-height:4rem;margin:1rem -1rem 0;padding:0 1rem;overflow-y:auto}.game-channels .row{width:calc(100% + 1rem);scroll-margin:.5rem}.game-channels .row:hover{background:var(--raised)}.game-channels .row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.game-channels .row>svg{color:var(--faint)}.game-channels .row:focus>svg{color:#fff}
+.tv .game-dialog{width:42rem}
 .track{display:flex;width:100%;min-height:3rem;padding:0 1rem;margin-top:.5rem;align-items:center;border-radius:12px;background:var(--raised)}.track:hover{background:var(--nested)}
 
 #toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);z-index:40;max-width:85vw;padding:.875rem 1.5rem;border-radius:999px;background:#fff;color:#000;font-size:.9375rem;box-shadow:0 12px 40px rgba(0,0,0,.5)}#player:not([hidden])~#toast{top:2.75rem;bottom:auto}

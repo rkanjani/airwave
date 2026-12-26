@@ -6,7 +6,7 @@
   function scoreboardUrl(id){var l=league(id);return l?'https://site.api.espn.com/apis/site/v2/sports/'+l.path+'/scoreboard':'';}
   function httpsUrl(value){try{var u=new URL(value);return u.protocol==='https:'?u.href:'';}catch(e){return '';}}
   function text(v){return typeof v==='string'?v.trim():'';}
-  function side(c){var t=c&&c.team||{},score=text(c&&c.score);return {name:text(t.displayName)||text(t.name)||'TBD',short:text(t.shortDisplayName)||text(t.displayName)||text(t.abbreviation)||'TBD',nickname:text(t.name),abbr:text(t.abbreviation),logo:httpsUrl(t.logo||''),score:/^\d{1,3}$/.test(score)?score:'',winner:c&&c.winner===true};}
+  function side(c){var t=c&&c.team||{},score=text(c&&c.score);return {name:text(t.displayName)||text(t.name)||'TBD',place:text(t.location),short:text(t.shortDisplayName)||text(t.displayName)||text(t.abbreviation)||'TBD',nickname:text(t.name),abbr:text(t.abbreviation),logo:httpsUrl(t.logo||''),score:/^\d{1,3}$/.test(score)?score:'',winner:c&&c.winner===true};}
   // Keeps only what the tiles and channel matching need; malformed events are skipped rather than shown half-empty.
   function parseScoreboard(data,id){
     var l=league(id),events=data&&Array.isArray(data.events)?data.events:[];if(!l)return [];
@@ -23,31 +23,57 @@
   function norm(s){return ' '+String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';}
   function teamKeys(t){var keys=[];[t.name,t.short,t.nickname].forEach(function(k){k=norm(k);if(k.trim().length>=3&&keys.indexOf(k)<0)keys.push(k);});return keys;}
   function mentions(haystack,keys){return keys.some(function(k){return haystack.indexOf(k)>=0;});}
-  // Basketball playlists often carry a stream per team ("NBA: Harbor City Herons"), which names only one side. A channel
-  // counts as a team stream when it names the full team, or a shorter team name plus a basketball word in its name or
-  // group, so "Sky Sports" never passes for the Chicago Sky. College nicknames ("Wildcats") are shared, so they never count alone.
-  var MARKERS={nba:['nba'],wnba:['wnba'],cbb:['cbb','ncaa','ncaab','ncaam','college basketball']};
-  function teamStream(league,t,shown,group){
-    if(!MARKERS[league])return false;var full=norm(t.name);if(full.trim().length>=3&&shown.indexOf(full)>=0)return true;
-    var marked=MARKERS[league].concat('basketball').map(norm).some(function(m){return (shown+group).indexOf(m)>=0;});
-    return marked&&mentions(shown,teamKeys(league==='cbb'?{name:t.name,short:t.short}:t));
+  // Words that place a channel or programme in a league. Weak names (a city, "DAL") and single-team streams need one of these.
+  var MARKERS={nfl:['nfl','football'],nba:['nba','basketball'],mlb:['mlb','baseball'],nhl:['nhl','hockey'],wnba:['wnba','basketball'],mls:['mls','soccer'],cfb:['cfb','ncaaf','ncaa','college football','football'],cbb:['cbb','ncaa','ncaab','ncaam','college basketball','basketball'],epl:['epl','premier league','soccer','football'],ucl:['ucl','champions league','uefa','soccer','football']};
+  function marked(league,s){return mentions(s,(MARKERS[league]||[]).map(norm));}
+  var VERSUS=/@|\s(?:vs?\.?|at|x)\s/i;
+  // Both sides by team name; or, in text already placed in the league, by city or abbreviation ("NFL: DAL @ WSH").
+  function weakKeys(t){return teamKeys(t).concat([t.place,t.abbr].map(norm).filter(function(k){return k.trim().length>=2;}));}
+  // Playlists often carry a stream per team ("NBA: Harbor City Herons"), which names only one side. A channel counts as a
+  // team stream when it names the full team, or a shorter team name plus a league word in its name or group, so "Sky
+  // Sports" never passes for the Chicago Sky. College nicknames ("Wildcats") are shared, and soccer clubs carry city or
+  // everyday names, so those need more. A name pairing the team with anyone else is a different game.
+  function teamStream(game,t,raw,shown,group){
+    if(VERSUS.test(raw))return false;var college=game.league==='cfb'||game.league==='cbb',full=norm(t.name),placed=marked(game.league,shown+group)&&college===/ (ncaa[a-z]?|college|cfb|cbb) /.test(shown+group);
+    if(!game.homeFirst&&full.trim().length>=3&&shown.indexOf(full)>=0)return true;
+    return placed&&mentions(shown,teamKeys(college?{name:t.name,short:t.short}:t));
   }
-  // Ranks live channels for a game: a guide programme naming both teams, then a channel named for both teams (event
-  // channels), then, for basketball, a stream named for one of the teams, then a channel named for the broadcaster.
-  // Streaming-only broadcasters ("ESPN+") never match a channel.
+  // The feed and playlists abbreviate networks differently; each row is one network.
+  var NETWORKS=[['fs1','fox sports 1'],['fs2','fox sports 2'],['nfl network','nfl net','nfln'],['nba tv','nbatv'],['mlb network','mlb net','mlbn'],['nhl network','nhl net','nhln'],['usa network','usa net','usa'],['cbs sports network','cbs sports net','cbssn'],['big ten network','big ten net','btn'],['sec network','sec net','secn'],['acc network','acc net','accn'],['espn2','espn 2'],['espnu','espn u'],['espnews','espn news'],['trutv','tru tv'],['prime video','amazon prime video','amazon prime'],['cw','the cw','cw network'],['nbcsn','nbc sports network'],['yes','yes network'],['golf channel','golf']];
+  // Local stations carry these with a number or city ("FOX 5 New York", "Boston ABC").
+  var LOCAL=['abc','cbs','fox','nbc','cw'];
+  // A network's name followed by one of these is a different channel ("FOX News", "ESPN Deportes").
+  var SPINOFF=/ (news|newsnow|business|weather|deportes|sports|sport|soccer|classic|classics|plus|college|university|kids|family|movies|cinema|comedy|action|crime|mystery|drama|reality|life|nature|music|now|extra|alternate) /;
+  function networkNames(name){var n=norm(name).trim(),row=NETWORKS.find(function(r){return r.indexOf(n)>=0;});return row||(n?[n]:[]);}
+  // A channel's name as playlists write it, without a leading country code or trailing feed words, so "US ESPN HD" is ESPN.
+  function plainNames(s){var bare=s;while(/ (hd|fhd|uhd|sd|4k|8k|hevc|h265|raw|backup|1080p|720p|2160p|60fps|50fps) $/.test(bare))bare=bare.replace(/ [a-z0-9]+ $/,' ');var local=bare.replace(/^ (us|usa|uk|ca|can|en) (?=[a-z0-9])/,' ');return local===bare?[bare]:[bare,local];}
+  function networkScore(shown,names){
+    var best=0;plainNames(shown).forEach(function(s){names.forEach(function(n){
+      var key=' '+n+' ',at=s.indexOf(key),local=LOCAL.indexOf(n)>=0;if(s===key){best=60;return;}
+      // "USA" and "YES" open too many unrelated names to count as anything but the whole name.
+      if(at<0||n==='usa'||n==='yes'||n==='golf'||at>0&&!local)return;var rest=s.slice(at+key.length-1);
+      if(SPINOFF.test(rest)||!local&&/^ \d/.test(rest))return;best=Math.max(best,at?20:30);
+    });});return best;
+  }
+  // Ranks live channels for a game and says why each matched: a guide programme naming both teams (guide), then a channel
+  // named for both teams (event), then a stream named for one of them (team), then the broadcaster's channel and its local
+  // stations (network). Streaming-only broadcasters ("ESPN+") never match a channel.
   function matchChannels(game,channels,programs,options){
-    options=options||{};programs=programs||{};var now=options.now||Date.now(),display=options.name||function(x){return x.name;},home=teamKeys(game.home),away=teamKeys(game.away),from=game.start-30*60000,until=Math.max(game.start+5*3600000,now);
-    var nets=game.broadcasts.filter(function(n){return !/\+\s*$/.test(n);}).map(norm).filter(function(n){return n.trim().length>=2;}),out=[];
-    function both(s){var h=norm(s);return mentions(h,home)&&mentions(h,away);}
+    options=options||{};programs=programs||{};var now=options.now||Date.now(),display=options.name||function(x){return x.name;},home=teamKeys(game.home),away=teamKeys(game.away),homeWeak=weakKeys(game.home),awayWeak=weakKeys(game.away),from=game.start-30*60000,until=Math.max(game.start+5*3600000,now);
+    var nets=[];game.broadcasts.forEach(function(b){b.split('/').forEach(function(n){if(!/\+\s*$/.test(n)&&norm(n).trim().length>=2)nets.push({label:n.trim(),names:networkNames(n)});});});var out=[];
+    // Weak names are only trusted around a "vs" or "@", and the two sides must be different words ("New York @ New York").
+    function both(s,context){var h=norm(s);if(mentions(h,home)&&mentions(h,away))return true;if(!VERSUS.test(s)||!marked(game.league,norm(context)))return false;
+      var halves=s.split(VERSUS);return halves.slice(1).some(function(half,i){var a=norm(halves[i]),b=norm(half);return mentions(a,homeWeak)&&mentions(b,awayWeak)||mentions(a,awayWeak)&&mentions(b,homeWeak);});}
     channels.forEach(function(x,index){
-      if(x.kind!=='live')return;var score=0,shown=norm(display(x));
-      (programs[x.epgId]||[]).forEach(function(p){if(p.end>from&&p.start<until&&both(p.title+' '+(p.description||'')))score=Math.max(score,p.start<=now&&p.end>now?110:100);});
-      if(score<90&&(both(x.name)||both(display(x))))score=90;
-      if(score<70){var names=norm(x.name)+norm(display(x)),group=norm(x.group);if(teamStream(game.league,game.home,names,group)||teamStream(game.league,game.away,names,group))score=70;}
-      if(score<60)nets.forEach(function(n){if(shown===n)score=Math.max(score,60);else if(shown.indexOf(n)===0)score=Math.max(score,30);});
-      if(score)out.push({item:x,score:score,index:index});
+      if(x.kind!=='live')return;var score=0,reason='',network='',label=display(x),shown=norm(label),raw=norm(x.name),group=norm(x.group);
+      function take(s,why){if(s>score){score=s;reason=why;}}
+      (programs[x.epgId]||[]).forEach(function(p){if(p.end>from&&p.start<until&&(both(p.title,p.title+' '+(p.description||'')+' '+x.name)||both(p.title+' '+(p.description||''),'')))take(p.start<=now&&p.end>now?110:100,'guide');});
+      if(score<90&&(both(x.name,x.name+' '+x.group)||both(label,x.name+' '+x.group)))take(90,'event');
+      if(score<70&&(teamStream(game,game.home,x.name,raw+shown,group)||teamStream(game,game.away,x.name,raw+shown,group)))take(70,'team');
+      if(score<60)nets.forEach(function(n){var s=networkScore(shown,n.names);if(s>score){take(s,'network');network=n.label;}});
+      if(score)out.push({item:x,score:score,index:index,reason:reason,network:network});
     });
-    return out.sort(function(a,b){return b.score-a.score||a.index-b.index;}).slice(0,5).map(function(m){return {item:m.item,score:m.score};});
+    return out.sort(function(a,b){return b.score-a.score||a.index-b.index;}).slice(0,options.limit||20).map(function(m){return {item:m.item,score:m.score,reason:m.reason,network:m.network};});
   }
   return {LEAGUES:LEAGUES,league:league,scoreboardUrl:scoreboardUrl,parseScoreboard:parseScoreboard,sortGames:sortGames,matchChannels:matchChannels};
 });
