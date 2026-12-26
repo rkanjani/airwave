@@ -163,6 +163,7 @@ CI runs on GitHub Actions. There is no analytics, cloud-sync or Airwave account 
   Stored items, IDs, search and favorites still use playlist names; native and Cast playback
   receive the displayed title through the adapters' `title` option (`tests/core.test.cjs`).
 - Sports scores (`airwave.sportsLeagues`, an array of league IDs, empty by default; Reset clears it).
+  While it is empty, Home offers the leagues itself; Hide sets `airwave.scoresOffer` to false.
   For each followed league Home fetches the public scoreboard while it is open, at most once a minute
   (every 30 s while a game is live), through `AirwavePlatform.fetchText` (4 MB cap), and redraws only
   the strip. `AirwaveSports.parseScoreboard` keeps teams, scores, status, start time and broadcaster

@@ -52,3 +52,5 @@ assert.deepEqual(pick('Netflix',[live('a','NETFLIX 02 (FHD@60FPS) USA EVENTS ONL
 assert.deepEqual(pick('NESN',[live('a','US: NESN LAKESIDE HD'),live('b','NESN Nation')]),['a']);assert.deepEqual(pick('MSGSN',[live('a','MSG SPORTSNET 635'),live('b','MSG Sportszone')]),['a']);assert.deepEqual(pick('MSG',[live('a','MSG ALT-1'),live('b','MSG Western')]),['a']);
 assert.deepEqual(pick('CW',[live('a','CW 11 New York'),live('b','CW FOREVER'),live('c','CW GOLD')]),['a']);
 assert.deepEqual(pick('NBC',['A','D','H','S'].map(x=>live(x,'NBC 4 WNBC New York ('+x+')')).concat(live('sn','NBC SN'))),['A','D']);});
+test('the game\'s own channel comes before Spanish feeds and channels listing several games; finished events are left out',()=>{const game=S.parseScoreboard(feed,'nfl')[1];
+assert.deepEqual(ids(S.matchChannels(game,[live('many','NFL: Pumas vs. Otters • Rams vs. Herons'),live('es','Pumas vs Otters (ESP)'),live('end','End | Pumas vs Otters'),live('own','Pumas vs Otters')],{},{now:game.start})),['own','es','many']);});
