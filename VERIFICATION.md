@@ -145,3 +145,5 @@ Not run on a Frame or against a real provider. A scratch harness ran `app/player
 | Real-time speed, frees the stream after 3 s | 3.9 → 1.0 | 9.4 → 8.2 once, then 5.3 |
 
 These leave out network, redirect and decoder time. The page's own work from OK to AVPlay's `open` took 196 ms in Chromium with the CPU slowed six times and a synthetic 65,000-title library. Still to check on the Frame: that the firmware honours a 1 s buffering timeout, and that playback stays smooth after starting on a small buffer.
+
+The loading bar was checked in Chromium at 1920×1080 TV mode, 1360×820 and 390×844 with a stubbed AVPlay: connecting, a refused start, 55 % buffered, starting and shown, after which the controls hid as usual. The TV's real event order and percentages are not verified.

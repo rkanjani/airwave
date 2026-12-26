@@ -6,13 +6,16 @@
     if(this.native&&this.active)window.AirwavePlatform.request('stop').catch(function(){});if(this.hls){this.hls.destroy();this.hls=null;}this.generation++;this.active=false;clearTimeout(this.timer);clearTimeout(this.slow);this.timer=null;
     this.release();
     if(this.video){this.listeners.forEach(function(x){this.video.removeEventListener(x[0],x[1]);},this);this.listeners=[];this.video.pause();this.video.removeAttribute('src');this.video.load();}
-    this.preparing=false;this.emit('subtitle','');
+    clearTimeout(this.firstPicture);this.preparing=false;this.emit('subtitle','');this.stage('idle');
   };
   // Stop AVPlay and note when its provider connection was let go, so the next one can wait for the provider to free the slot.
   Player.prototype.release=function(){
     if(!this.av)return;try{var s=this.av.getState();if(s==='PLAYING'||s==='PAUSED'||s==='READY')this.av.stop();this.av.close();}catch(e){try{this.av.close();}catch(ignore){}}
     if(this.avOpen){this.avOpen=false;this.avClosed=Date.now();}
   };
+  // Where a start really is, for the loading bar: waiting (for the last stream to close), connecting, retrying, buffering, starting
+  // (playing, but no picture yet), stalled, then shown. Every one follows a player event; none is a guess from a clock.
+  Player.prototype.stage=function(name,more){this.at=name;this.emit('stage',Object.assign({name:name},more));};
   Player.prototype.open=function(item,resume){
     this.close();var self=this,g=this.generation;this.active=true;this.preparing=true;this.resumeAt=resume||0;
     function alive(){return self.active&&self.generation===g;}
@@ -25,14 +28,14 @@
       Promise.resolve().then(function(){return self.diagnose(item.url,{reason:reason,waited:limit,wait:Math.max(0,self.avClosed+self.settle-Date.now())});}).then(null,function(){return null;}).then(function(text){if(self.generation===after&&!self.active)self.emit('error',text||GENERIC);});
     }
     if(this.native){window.__airwaveNativePlayback=function(event,data,token){if(token===g&&alive())self.emit(event,data);};window.AirwavePlatform.request('play',{url:item.url,id:item.id,kind:item.kind,resume:this.resumeAt,token:g,title:this.title(item),favorite:!!this.isFavorite(item)}).then(function(){if(alive()){self.preparing=false;}}).catch(fail);return;}
-    this.timer=setTimeout(function(){fail('timeout');},limit*1000);this.emit('loading','Connecting…');
+    this.timer=setTimeout(function(){fail('timeout');},limit*1000);this.emit('loading','Connecting…');this.stage('connecting');
     if(this.av){this.timing={pressed:Date.now(),attempts:0,opened:0,playing:0};this.connect(item.url,alive,fail,0,this.avClosed);return;}
     this.slow=setTimeout(function(){if(alive()&&self.preparing)self.emit('loading','Still connecting. The provider may be freeing the last stream…');},10000);
     var v=this.video;
     function listen(name,fn){v.addEventListener(name,fn);self.listeners.push([name,fn]);}
-    listen('loadedmetadata',function(){if(!alive())return;if(self.resumeAt>0&&isFinite(v.duration)&&self.resumeAt<v.duration)v.currentTime=self.resumeAt;});
-    listen('playing',function(){if(alive()){clearTimeout(self.timer);clearTimeout(self.slow);self.preparing=false;self.emit('playing');}});
-    listen('waiting',function(){if(alive())self.emit('loading','Buffering…');});
+    listen('loadedmetadata',function(){if(!alive())return;self.stage('buffering');if(self.resumeAt>0&&isFinite(v.duration)&&self.resumeAt<v.duration)v.currentTime=self.resumeAt;});
+    listen('playing',function(){if(alive()){clearTimeout(self.timer);clearTimeout(self.slow);self.preparing=false;self.stage('shown');self.emit('playing');}});
+    listen('waiting',function(){if(alive()&&!self.preparing){self.emit('loading','Buffering…');self.stage('stalled');}});
     listen('pause',function(){if(alive())self.emit('paused');});
     listen('timeupdate',function(){if(alive())self.emit('time',{time:v.currentTime,duration:v.duration});});
     listen('ended',function(){if(alive()){self.close();self.emit('ended');}});listen('error',fail);
@@ -54,11 +57,14 @@
     var self=this,done=false,wait=Math.max(attempt?RETRIES[attempt-1]*this.retryDelay:0,this.avClosed+this.gap-Date.now()),opened=0;
     function failed(cause){if(done||!alive())return;done=true;if(attempt<RETRIES.length&&self.preparing){self.release();self.emit('loading','Reconnecting…');self.connect(url,alive,fail,attempt+1,previous);}else fail(cause);}
     function started(){if(attempt&&previous&&opened-previous<=LONGEST_GAP)self.gap=Math.max(self.gap,opened-previous);}
-    function go(){if(!alive())return;opened=Date.now();self.timing.attempts++;self.timing.opened=opened;self.start(url,alive,failed,attempt<4,started);}
+    function go(){if(!alive())return;if(self.at==='waiting')self.stage('connecting');opened=Date.now();self.timing.attempts++;self.timing.opened=opened;self.start(url,alive,failed,attempt<4,started);}
+    if(attempt)this.stage('retrying',{attempt:attempt+1,of:RETRIES.length+1});else if(wait>1000)this.stage('waiting');
     if(wait>0)setTimeout(go,wait);else go();
   };
   Player.prototype.start=function(url,alive,fail,quick,started){
-    var self=this,early=false,at=this.resumeAt*1000;
+    var self=this,early=false,at=this.resumeAt*1000,best=0,from=null;
+    // Playing starts before the picture does: the first picture is when the position moves. Without position reports, stop waiting after 3 s.
+    function shown(){clearTimeout(self.firstPicture);if(alive()&&self.at==='starting')self.stage('shown');}
     try{
       this.avOpen=true;this.av.open(url);
       // AVPlay waits for 10 s of media before it starts unless told otherwise; 4 s is the smallest amount Samsung allows, and a
@@ -70,8 +76,8 @@
       // A saved position set before preparing is the first thing buffered. Seeking after the start would throw a full buffer away.
       if(at>0)early=this.tune('seekTo',[at]);
       this.av.setDisplayRect(0,0,1920,1080);this.av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX');
-      this.av.setListener({onbufferingstart:function(){if(alive())self.emit('loading','Buffering…');},onbufferingprogress:function(percent){if(alive()&&self.preparing&&percent>0&&percent<100)self.emit('loading','Buffering '+Math.round(percent)+'%');},onbufferingcomplete:function(){if(alive())self.emit('ready');},oncurrentplaytime:function(ms){if(alive())self.emit('time',{time:ms/1000,duration:self.av.getDuration()/1000});},onsubtitlechange:function(duration,text){if(alive())self.emit('subtitle',text);},onstreamcompleted:function(){if(alive()){self.close();self.emit('ended');}},onerror:fail});
-      this.av.prepareAsync(function(){if(!alive())return;clearTimeout(self.timer);self.preparing=false;try{self.av.play();if(at>0&&!(early&&Math.abs(self.av.getCurrentTime()-at)<15000)&&self.av.getDuration()>at)self.av.seekTo(at);self.tune('setTimeoutForBuffering',[STALL_WAIT]);self.timing.playing=Date.now();if(started)started();self.emit('playing');}catch(e){fail();}},fail);
+      this.av.setListener({onbufferingstart:function(){if(!alive())return;best=0;self.emit('loading','Buffering…');if(!self.preparing&&self.at!=='starting')self.stage('stalled');},onbufferingprogress:function(percent){if(!alive()||!(percent>0&&percent<100))return;best=Math.max(best,Math.round(percent));if(self.preparing){self.emit('loading','Buffering '+best+'%');self.stage('buffering',{percent:best});}else if(self.at==='stalled')self.stage('stalled',{percent:best});},onbufferingcomplete:function(){if(!alive())return;self.emit('ready');if(self.preparing)self.stage('starting');else if(self.at==='stalled')self.stage('shown');},oncurrentplaytime:function(ms){if(alive()&&from!==null&&ms!==from)shown();if(alive())self.emit('time',{time:ms/1000,duration:self.av.getDuration()/1000});},onsubtitlechange:function(duration,text){if(alive())self.emit('subtitle',text);},onstreamcompleted:function(){if(alive()){self.close();self.emit('ended');}},onerror:fail});
+      this.av.prepareAsync(function(){if(!alive())return;clearTimeout(self.timer);self.preparing=false;try{self.av.play();if(at>0&&!(early&&Math.abs(self.av.getCurrentTime()-at)<15000)&&self.av.getDuration()>at)self.av.seekTo(at);self.tune('setTimeoutForBuffering',[STALL_WAIT]);self.timing.playing=Date.now();if(started)started();self.emit('playing');from=self.av.getCurrentTime();self.stage('starting');self.firstPicture=setTimeout(shown,3000);}catch(e){fail();}},fail);
     }catch(e){fail();}
   };
   // Settings a firmware may not have: a refusal leaves its default in place.

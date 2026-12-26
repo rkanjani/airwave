@@ -95,7 +95,7 @@ display layer over the player's own picture; larger, HDR and AirPlay titles keep
 when the corresponding APIs exist. Search results start playback directly. Browser playback uses native video or HLS.js.
 Callbacks are guarded by playback generation so abandoned streams cannot restart.
 On Samsung, AVPlay starts once 4 s of media has buffered (Samsung's minimum; the default is 10 s) or after 1 s of
-buffering, whichever is first, and shows buffering progress. A saved position is set before preparing, so it is buffered
+buffering, whichever is first. A three-part bar shows connecting (and retries), buffering and the first picture. A saved position is set before preparing, so it is buffered
 once. Switching channels waits 0.3 s, or as long as the provider turned out to need, and refused starts retry quickly. A failed start names its cause: the provider's stream limit, an expired or rejected account, a missing
 channel, a server or network failure, or a format the TV can't decode. For links shaped `/live/<user>/<pass>/<id>`
 (also `/movie/`, `/series/` or no prefix) the cause comes from the stream host's own `player_api.php` account report;
