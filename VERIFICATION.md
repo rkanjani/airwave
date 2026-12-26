@@ -120,3 +120,8 @@ Each run measured 20 s after a 4 s warm-up, two interleaved runs per cell. Other
 Physical Samsung installation, remote controls and voice; Apple TV device playback, dictation and Siri; Samsung firmware and codecs; signing and WGT packaging; physical iOS playback; public hosting; App Store distribution; series resolution; full codec coverage; provider refresh. The browser and Samsung players do not support MKV/AVI; on Apple they depend on mpv. Hardware playback is not proven by mocked AVPlay tests or successful Apple builds.
 
 Private-provider tests are deliberately manual, optional, and outside CI. Public demo streams can also become unavailable; automated tests must not depend on their availability.
+
+
+## TV guide landing page (2026-12-26)
+
+Checked in headless Chromium with synthetic libraries, stubbed schedules and arrow keys only: 1920x1080 and 1280x720 TV mode, a 1360x820 desktop window and a 390x844 touch phone; with scores, without scores, with no schedules, with the demo library and with no live channels. Pinning, unpinning, group choice, future programmes, Back, playback return and paging were exercised. With 31,000 channels and 34,000 movies and the CPU throttled 6x, moving a row took 6 ms (median) and drawing the page 136 ms. Not observed: a real provider answer, Samsung hardware or an Apple build.

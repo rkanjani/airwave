@@ -78,15 +78,33 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 /* Empty states keep the frame and say what to do next. */
 .empty{max-width:47.5rem;padding:2rem;border-radius:20px;background:var(--surface)}.empty h2{font-size:1.125rem;font-weight:600}.empty p{margin-top:.5rem;color:var(--muted);font-size:.9375rem;line-height:1.55}.empty .button{margin-top:1.25rem}
 
-/* Live TV guide: channels down the left, 90 minutes across, the now line in the accent. */
-.guide{position:relative}.guide-row{display:grid;grid-template-columns:var(--guide-col) minmax(0,1fr);gap:var(--guide-gap);margin-bottom:.5rem}
-.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));color:var(--faint);font-size:.8125rem;padding:0 0 .375rem}
-.guide-channel{display:flex;align-items:center;min-height:4rem;padding:0 .875rem;border-radius:12px;background:var(--surface);font-size:.9375rem;font-weight:500}.guide-channel span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.guide-channel:hover{background:var(--raised)}
-.guide-events{position:relative;min-height:4rem}
-.programme{position:absolute;top:0;bottom:0;padding:.75rem .875rem;border-radius:12px;background:var(--surface);overflow:hidden}.programme:hover{background:var(--raised)}.programme.now{background:#232323}
-.programme strong{display:block;font-size:.875rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.programme small{display:block;margin-top:.25rem;color:var(--faint);font-size:.75rem;white-space:nowrap}
-.no-guide{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;justify-content:center;padding:0 .875rem;border:1px dashed #2e2e2e;border-radius:12px;color:var(--muted);font-size:.8125rem}.no-guide small{margin-top:.25rem;color:var(--faint);font-size:.75rem}
-.now-line{position:absolute;top:0;bottom:.5rem;width:1px;background:var(--accent);pointer-events:none}.now-line span{position:absolute;top:-.125rem;left:.375rem;white-space:nowrap;color:var(--accent);font-size:.75rem;font-weight:600}
+/* Live TV guide, the landing page: it fills the screen and only the channel rows scroll. The focused programme is described
+   above, times run across, and the now line wears the accent. --guide-pitch is one row with its gap; app.js reads it. */
+.page-home{display:flex;flex-direction:column;height:100vh;padding-bottom:1rem}.page-home .page-header{margin-bottom:1rem}.page-home>*{flex:none}.page-home .clock{display:none}
+.guide{--guide-pitch:4rem;position:relative;display:flex;flex-direction:column}.page-home>.guide{flex:1 1 0;min-height:12rem}
+.guide-head{display:grid;grid-template-columns:var(--guide-col) minmax(0,1fr);gap:var(--guide-gap);align-items:center;flex:none;min-height:3.25rem;padding:.25rem 0}
+.guide-corner{min-width:0}.filter-button{justify-content:space-between;width:100%;min-height:2.5rem;padding:0 1rem;font-size:.875rem}.filter-button span{min-width:0;overflow:hidden;text-overflow:ellipsis}.header-actions .filter-button{width:auto;min-width:11rem;max-width:20rem}
+.timeline{display:flex;color:var(--muted);font-size:.8125rem}.timeline span{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:.125rem}
+.guide-body{position:relative;z-index:1;flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overflow-anchor:none}.guide-body::-webkit-scrollbar{display:none}#guide-rows{position:relative}
+.guide-row{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:var(--guide-col) minmax(0,1fr);gap:var(--guide-gap);height:var(--guide-pitch);padding-bottom:.375rem}.guide-row.after-pins:before{content:"";position:absolute;top:-.25rem;left:0;right:0;height:1px;background:var(--control)}
+.guide-channel{display:flex;align-items:center;min-width:0;padding:0 .75rem;border-radius:10px;background:var(--surface);font-size:.9375rem;font-weight:500}.guide-channel:hover{background:var(--raised)}
+.guide-name{flex:1;min-width:0;display:-webkit-box;overflow:hidden;line-height:1.2;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}.guide-logo{position:relative;flex:none;width:2.5rem;height:1.75rem;margin-right:.625rem}.guide-logo:empty{display:none}.guide-logo .art-img{object-fit:contain}
+.guide-pin{flex:none;margin-left:.5rem;line-height:0;color:var(--muted)}.guide-pin svg{width:1rem;height:1rem}
+.guide-events{position:relative;min-width:0;overflow:hidden}
+.programme{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:0 .75rem;border-radius:10px;background:var(--surface);overflow:hidden}.programme:hover{background:var(--raised)}.programme.now{background:#262626}.programme.blank{background:#0c0c0c}
+.programme strong{display:block;max-width:100%;font-size:.875rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.programme small{display:block;margin-top:.1875rem;color:var(--faint);font-size:.75rem;white-space:nowrap}.programme.blank strong{color:var(--faint);font-weight:400}
+.programme small{max-width:100%;overflow:hidden;text-overflow:ellipsis}.programme.tiny>*,.programme.narrow small{display:none}.programme .earlier{position:absolute;top:50%;left:.25rem;width:.375rem;height:.375rem;margin-top:-.1875rem;border-left:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg)}.programme .earlier~*{padding-left:.375rem}
+/* The line runs behind the cells: a tick under the times and a mark between rows, never through a title. */
+.now-line{position:absolute;z-index:0;top:2.5rem;bottom:0;width:3px;margin-left:-1px;border-radius:2px;background:var(--accent);pointer-events:none}.now-line[hidden]{display:none}
+.guide-detail{display:flex;justify-content:space-between;gap:2rem;height:6.5rem;margin-bottom:.5rem}.detail-main{flex:1;min-width:0}.detail-channel{display:flex;align-items:center;color:var(--muted);font-size:.875rem;white-space:nowrap}.detail-group{margin-left:.75rem;color:var(--faint)}.detail-group:first-child,.badges+.detail-group{margin-left:.5rem}.detail-group:first-child{margin-left:0}
+.guide-detail h2{margin-top:.125rem;font-size:1.5rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.detail-text{display:-webkit-box;max-width:52rem;margin-top:.25rem;color:var(--muted);font-size:.875rem;line-height:1.4;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.detail-side{display:flex;flex-direction:column;align-items:flex-end;flex:none;min-width:13rem;color:var(--muted);font-size:.875rem;text-align:right}.detail-side .progress{width:13rem;margin:.625rem 0 .5rem}.detail-keys{display:none}
+/* On the guide the scores are one low strip, so the channels keep the screen. */
+.page-home .scores{margin-bottom:.75rem}.page-home .scores .section-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.page-home .scores-note{min-height:3.25rem}.page-home .games{gap:.5rem;padding-bottom:.375rem}
+.page-home .game{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;flex:0 0 14.5rem;padding:.375rem .875rem}.page-home .game-top{grid-column:2;grid-row:1/3;flex-direction:column;align-items:flex-end;justify-content:center;gap:.125rem;margin:0}.page-home .team{grid-column:1;min-height:1.625rem;gap:.5rem}.page-home .team-logo{width:1.125rem;height:1.125rem}.page-home .team-name{font-size:.875rem}.page-home .team-score{font-size:.9375rem}.page-home .game-tv{display:none}
+/* Group list: one vertical column, which a remote moves through better than a long strip. */
+.list-dialog{display:flex;flex-direction:column;overflow:hidden}.list-dialog h2{flex:none}.group-list{flex:0 1 auto;min-height:6rem;margin:1rem -.5rem 0;padding:.25rem .5rem;overflow-y:auto}.group-list .track{justify-content:space-between;scroll-margin:3.5rem}.group-list .track:first-child{margin-top:0}.group-list .count{color:var(--faint)}.group-list .track.selected{box-shadow:inset 0 0 0 1px var(--faint);font-weight:600}.group-list .track:focus{box-shadow:inset 0 0 0 3px #fff}
+.all-head{margin-top:1.5rem}
 
 /* Settings: a label column beside a panel. */
 .settings-list{max-width:72rem}.setting{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:2rem;padding:2rem 0;border-bottom:1px solid var(--line)}.setting:first-child{padding-top:.5rem}
@@ -143,22 +161,24 @@ html.video-plane #shell{visibility:hidden}
    what is focused never looks like what is selected. scroll-margin keeps a shelf's title and the next tile in view. */
 .button:not(.primary):focus,.chip:focus,.segmented button:focus,.round:not(#toggle-play):focus,.icon-button:focus,.link:focus{outline:0;border-color:#fff;background:#fff;color:#000;box-shadow:none}.chip:focus .count{color:#555}
 .button.primary:focus,#toggle-play:focus{outline:3px solid #fff;outline-offset:4px}
-.row:focus,.track:focus,.guide-channel:focus,.programme:focus{outline:0;background:var(--nested);box-shadow:inset 0 0 0 3px #fff}.row:focus small,.row:focus .row-side{color:#fff}.link:focus{padding:.5rem .875rem;border-radius:999px}
+.row:focus,.track:focus{outline:0;background:var(--nested);box-shadow:inset 0 0 0 3px #fff}
+/* One solid white cell in a grid of dark ones: the eye finds it from across the room. */
+.guide-channel:focus,.programme:focus{outline:0;background:#fff;color:#000}.programme:focus small,.programme.blank:focus strong,.guide-channel:focus .guide-pin{color:#444}.programme:focus .earlier{border-color:#444}.row:focus small,.row:focus .row-side{color:#fff}.link:focus{padding:.5rem .875rem;border-radius:999px}
 .art{transition:box-shadow .15s,filter .15s,transform .15s}.card:focus .art{transform:scale(1.04)}.game{transition:box-shadow .15s,transform .15s}.game:focus{transform:scale(1.03)}
-.card,.game,.row,.chip,.guide-channel,.programme,.button,.segmented button,.searchbox input,#browse-results .load-more{scroll-margin:5.5rem 3rem 3rem}
+.card,.game,.row,.chip,.button,.segmented button,.searchbox input,#browse-results .load-more{scroll-margin:5.5rem 3rem 3rem}
 .voice-button{flex:none;width:2.75rem;height:2.75rem;margin-right:-.75rem}.voice-button.listening{border-color:var(--accent);background:var(--accent);color:#000}.voice-button.listening svg{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.4}}
 .voice-hint{margin-top:.75rem;color:var(--faint);font-size:.875rem}.voice-hint[hidden]{display:none}
 
 /* Ten-foot screens: the same layout, scaled for distance, with room for TV overscan and no text below about 19 px. */
 @media(min-width:1700px){html{font-size:24px}:root{--sidebar:14.5rem;--gutter:2.75rem}#rail{padding:2.25rem 1rem 2rem 1.5rem}.page{padding-top:2.25rem;padding-bottom:4rem}
-.card-sub,.row-main small,.game-top,.game-tv,.programme small,.no-guide small,.timeline,.now-line span,.library-name,.footnotes,.keyboard-hint,.about,.setting-panel small,.dialog .hint,#player-meta,.live-bar,.seek-times{font-size:.8125rem}.badge{font-size:.75rem}}
+.card-sub,.row-main small,.game-top,.game-tv,.programme small,.timeline,.library-name,.footnotes,.keyboard-hint,.about,.setting-panel small,.dialog .hint,#player-meta,.live-bar,.seek-times{font-size:.8125rem}.badge{font-size:.75rem}}
 /* TV mode (html.tv): laid out like a living-room app. The menu is the current page's name in the top-left corner until
    focus moves onto it (Left from the first tile, or Back), then it opens over the dimmed page. Tiles are 16:9 at 384 px and
    posters 248 px at 1080p, the focused one lifted with a white ring, its row-mates dimmed. The player keeps its controls
    for the remote but drops the Back button (the remote has one) and sits on scrims. */
 .tv main{margin-left:0}.tv .page{padding:7rem 4rem 4rem}
 .tv main:before{content:"";position:fixed;z-index:11;top:0;right:0;left:0;height:6rem;background:var(--ground)}.tv .page-home .page-header{z-index:12}
-.tv .card,.tv .game,.tv .row,.tv .chip,.tv .guide-channel,.tv .programme,.tv .button,.tv .segmented button,.tv .searchbox input,.tv .load-more{scroll-margin:8.5rem 3rem 3rem}
+.tv .card,.tv .game,.tv .row,.tv .chip,.tv .button,.tv .segmented button,.tv .searchbox input,.tv .load-more{scroll-margin:8.5rem 3rem 3rem}
 .tv #rail{top:2rem;left:4rem;right:auto;bottom:auto;width:auto;height:auto;padding:0;border:0;background:none;overflow:visible;z-index:12;transition:opacity .15s}
 .tv #rail:not(.open):not(:hover)>*:not(.active){display:none}
 .tv #rail:not(.open):not(:hover) .nav-button.active{width:auto;min-height:2.667rem;padding:0 1.167rem 0 .833rem;gap:.583rem;border-radius:999px;background:#333;color:#fff;font-size:1.0833rem;font-weight:600}
@@ -167,8 +187,11 @@ html.video-plane #shell{visibility:hidden}
 .tv #rail.open .nav-button,.tv #rail:hover .nav-button{min-height:3rem;padding:0 1rem;gap:.833rem;font-size:1.1667rem}.tv #rail .nav-button svg{width:1.333rem;height:1.333rem}
 .tv #rail .nav-button.active{background:#2e2e2e;color:#fff}.tv #rail .nav-button:focus{background:#fff;color:#000}
 .tv main{transition:opacity .2s}.tv.nav-open main{opacity:.35}
-.tv .page-home .page-header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.tv .page-home .page-header{position:absolute;top:2.6rem;right:4rem;margin:0}
-.tv .page-header h1{font-size:2.333rem;font-weight:700;letter-spacing:-.02em}.tv .page-header p{font-size:1rem}
+.tv .page-header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.tv .page-home .page-header{position:absolute;top:2.6rem;right:4rem;margin:0}.tv .page-home .page-header>div{display:none}.tv .page-home .clock{display:block}
+.tv .page-home .games{gap:.5rem;margin-top:-.25rem;padding-top:.25rem;padding-bottom:.25rem}.detail-channel .badges:first-child{margin-left:0}.tv .page-home{padding:6.25rem 4rem 1.25rem}.tv .guide{--guide-pitch:3.75rem}.tv{--guide-col:14rem}.tv .guide-head{min-height:3rem}.tv .guide-channel{font-size:1rem}.tv .programme strong{font-size:1rem}.tv .timeline{color:var(--muted);font-size:.9167rem}.tv .programme small{font-size:.8333rem}.tv .guide-events,.tv .guide-channel{border-radius:.5rem}
+.tv .guide-detail{height:7.25rem;margin-bottom:.75rem}.tv .guide-detail h2{font-size:1.8333rem;font-weight:700}.tv .detail-channel,.tv .detail-side{font-size:1rem}.tv .detail-text{font-size:.9583rem}
+.tv .detail-keys{display:block;margin-top:auto;padding-bottom:.25rem;font-size:.875rem;color:var(--muted)}.tv .detail-keys b{display:inline-block;min-width:1.5rem;margin:0 .25rem 0 .75rem;padding:.1rem .4rem;border:1px solid var(--control);border-radius:.3rem;color:#fff;font-size:.75rem;font-weight:600;text-align:center}
+.tv .page-header{align-items:center;margin-bottom:1rem}.tv .page-header p{font-size:1rem}
 .tv .section-head{margin-bottom:.5rem}.tv .section-head h2{font-size:1.667rem;font-weight:700;letter-spacing:-.01em}.tv .shelf{margin-top:2.333rem}.tv .page-header+.shelf,.tv .page-header+.scores{margin-top:0}
 .tv .cards{gap:1.667rem;margin:0 -1.25rem;padding:1.25rem 1.25rem 1rem}.tv .card{flex-basis:16rem;border-radius:.667rem}.tv .art{height:9rem;border-radius:.667rem}.tv .art-name{font-size:1.333rem}
 .tv .card.movie{flex-basis:10.333rem}.tv .movie .art{height:15.5rem}
@@ -194,21 +217,23 @@ html.video-plane #shell{visibility:hidden}
 .card{flex-basis:11.5rem}.game{flex-basis:13.5rem}.art{height:6.5rem}.card.movie{flex-basis:8.75rem}.movie .art{height:13rem}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem .75rem}.grid.movies{grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr))}.art-name{font-size:1rem}
 .rows,.rows.four{grid-template-columns:minmax(0,1fr)}.rows.four{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
 .setting{grid-template-columns:minmax(0,1fr);gap:1rem;padding:1.5rem 0}.setting-panel{flex-direction:column;align-items:stretch}
-.guide-row{gap:.375rem}.programme{padding:.625rem}.programme strong{font-size:.8125rem}.guide-channel{padding:0 .625rem;font-size:.8125rem}
+.page-home{height:calc(100vh - 9rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - 9rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding-bottom:.25rem}.page-home .page-header{align-items:center;gap:.5rem;margin-bottom:.75rem}.guide-times .button{min-height:2.75rem;padding:0 .875rem;font-size:.8125rem}.guide{--guide-pitch:3.625rem}.programme{padding:0 .625rem}.programme strong{font-size:.8125rem}.guide-channel{padding:0 .5rem;font-size:.8125rem}.guide-logo{display:none}.guide-detail{display:none}.filter-button{min-height:2.75rem;padding:0 .625rem;font-size:.8125rem}
 .searchbox{height:3.25rem}.keyboard-hint{display:none}
 #modal{padding:1rem}.dialog{padding:1.5rem;max-height:calc(100vh - 2rem)}.dialog input,.dialog textarea{font-size:1rem}
 .player-top{top:calc(1.25rem + env(safe-area-inset-top));left:1rem;right:1rem;gap:.75rem}#player-aside{display:none}.player-bottom{left:1rem;right:1rem;bottom:calc(1.25rem + env(safe-area-inset-bottom))}
 .player-buttons{flex-wrap:wrap}.player-buttons .spacer{flex-basis:100%;height:0}.player-buttons .button{flex:1 1 auto}#player-ui:after{height:17rem}
 #toast{bottom:calc(6rem + env(safe-area-inset-bottom));font-size:.8125rem;text-align:center}
 }
+.tv .guide-detail{display:flex}
 /* TV mode keeps its own menu at any width: a TV (or ?tv=1 in a narrow window) never takes the phone's tab bar. */
 .tv #topbar{display:none}.tv main{padding-bottom:0}
 .tv #rail{flex-direction:column;border-top:0}.tv #rail .nav-button{flex:none;flex-direction:row;justify-content:flex-start;width:100%;border-radius:999px}.tv #rail .nav-button span{white-space:nowrap}
 .tv #rail.open .brand,.tv #rail:hover .brand,.tv #rail.open .library-name,.tv #rail:hover .library-name{display:block}.tv #rail.open .brand,.tv #rail:hover .brand{display:flex}.tv #rail.open .nav-spacer,.tv #rail:hover .nav-spacer{display:block}
 .tv #rail.open .nav-utility,.tv #rail:hover .nav-utility{display:flex}.tv #rail.open,.tv #rail:hover{overflow-y:auto}.tv #rail:not(.open):not(:hover) .nav-button.active{width:auto}
-@media(max-width:600px){:root{--guide-col:6rem}.page-header .header-actions{width:100%}.page-header .segmented{flex:1}.segmented button{flex:1;text-align:center}.timeline{font-size:.6875rem}.now-line span{display:none}.programme small{display:none}}
+@media(max-width:600px){:root{--guide-col:6rem}.page-header .header-actions{width:100%}.page-header .segmented{flex:1}.segmented button{flex:1;text-align:center}.timeline{font-size:.75rem}.page-home .page-header .header-actions{width:auto}}
 /* Samsung 2021 Chromium: preserve spacing when flex gap is unavailable. */
 .no-flex-gap .brand>*+*,.no-flex-gap .nav-button>*+*,.no-flex-gap .button>*+*,.no-flex-gap .chip>*+*,.no-flex-gap .searchbox>*+*{margin-left:.625rem}.no-flex-gap .live-mark:before{margin-right:.5rem}
 .no-flex-gap .actions>*+*,.no-flex-gap .player-buttons>*+*,.no-flex-gap .header-actions>*+*,.no-flex-gap .player-top>*+*{margin-left:.75rem}.no-flex-gap .cards>*+*{margin-left:1rem}.no-flex-gap .chips>*+*,.no-flex-gap .segmented>*+*{margin-left:.5rem}
 .no-flex-gap .row>*+*,.no-flex-gap .setting-panel>*+*,.no-flex-gap .live-top>*+*,.no-flex-gap .section-head>*+*,.no-flex-gap .page-header>*+*,.no-flex-gap .row-top>*+*{margin-left:1rem}.no-flex-gap .live-bar>*+*{margin-left:.875rem}
 .no-flex-gap .team>*+*{margin-left:.625rem}.no-flex-gap .game-top>*+*{margin-left:.75rem}.no-flex-gap .game-status.live:before{margin-right:.375rem}.no-flex-gap .league-chips>*{margin-bottom:.5rem}
+.no-flex-gap .page-home .team>*+*{margin-left:.5rem}.no-flex-gap .page-home .games>*+*{margin-left:.5rem}.no-flex-gap .guide-detail>*+*{margin-left:2rem}.no-flex-gap .page-home .game-top>*+*{margin:.125rem 0 0}

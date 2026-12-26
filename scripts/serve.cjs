@@ -1,5 +1,5 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {upstream,readLimited,readBytes,pipeMedia}=require('../server/network.cjs'),{makeLibrary,rewriteManifest}=require('../server/library.cjs'),{makeArtwork}=require('../server/artwork.cjs'),{makeCast,castHandler,lanAddress}=require('../server/cast.cjs'),{makePreviews,grabFrame,findFfmpeg,ffmpegDecoder}=require('../server/preview.cjs');
+const {upstream,readLimited,readBytes,pipeMedia}=require('../server/network.cjs'),{makeLibrary,rewriteManifest}=require('../server/library.cjs'),{makeArtwork}=require('../server/artwork.cjs'),{parseSchedule}=require('../app/guide.js'),{makeCast,castHandler,lanAddress}=require('../server/cast.cjs'),{makePreviews,grabFrame,findFfmpeg,ffmpegDecoder}=require('../server/preview.cjs');
 const root=path.resolve(__dirname,'../app'),port=Number(process.env.AIRWAVE_PORT)||4317,host='127.0.0.1:'+port,origin='http://'+host,token=crypto.randomBytes(32).toString('hex');
 const ffmpeg=process.env.AIRWAVE_LIBRARY_PATH?findFfmpeg():'';
 const library=process.env.AIRWAVE_LIBRARY_PATH?makeLibrary(JSON.parse(fs.readFileSync(process.env.AIRWAVE_LIBRARY_PATH,'utf8')),{previews:!!ffmpeg}):null;
@@ -22,6 +22,9 @@ if(castRequest?req.method!=='POST':!['GET','HEAD'].includes(req.method)){res.wri
 if(pathname.startsWith('/api/')){const cookie=(req.headers.cookie||'').split(';').map(x=>x.trim()).includes('airwave_session='+token);const site=req.headers['sec-fetch-site'];if(!cookie||req.headers.origin&&req.headers.origin!==origin||site&&site!=='same-origin'){res.writeHead(403);return res.end('Session required');}
 if(!library){res.writeHead(404);return res.end();}if(pathname==='/api/library'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(library.snapshot));}
 if(castRequest){if(!cast){res.writeHead(503);return res.end();}if(pathname==='/api/cast/end'){cast.revoke();res.writeHead(204);return res.end();}const grant=cast.grant(url.searchParams.get('media'),url.searchParams.get('logo'));res.setHeader('Content-Type','application/json');if(!grant){res.writeHead(404);return res.end('{}');}return res.end(JSON.stringify(grant));}
+if(pathname.startsWith('/api/schedule/')){const source=library.schedules.get(pathname);if(!source){res.writeHead(404);return res.end();}const up=(await upstream(source)).response;if(up.statusCode!==200){up.destroy();res.writeHead(502);return res.end();}
+// Only the programmes go to the page; the provider's reply may carry more.
+const programmes=parseSchedule(JSON.parse(await readLimited(up,512*1024)));res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({programmes}));}
 if(pathname.startsWith('/api/preview/')){const source=previews&&library.previews.get(pathname);if(!source){res.writeHead(404);return res.end();}
 // Closing the request (the tile scrolled away) abandons the grab.
 const gone=new AbortController();res.on('close',()=>{if(!res.writableEnded)gone.abort();});const frame=await previews.get(pathname,source,gone.signal);if(res.destroyed)return;if(!frame){res.writeHead(404);return res.end();}res.setHeader('Content-Type',frame.type);return res.end(frame.body);}

@@ -3,7 +3,7 @@
 ## Product and status
 
 Airwave 0.2.0 is a development-stage player for people bringing their own media playlists.
-It provides a library home, Live TV (a channel grid and an XMLTV guide), movie browsing,
+It provides a library home, Live TV (a TV guide, which is also the landing page), movie browsing,
 favorites, search, M3U import and playback across a shared interface.
 The implementation has an original interface and artwork.
 See `NOTICE.md` for media and dependency attribution.
@@ -143,6 +143,14 @@ CI runs on GitHub Actions. There is no analytics, cloud-sync or Airwave account 
   `preview`, and static or demo libraries never grab. The page requests stills only for tiles that
   stay at least 60% visible for 0.7 s, one at a time and never while the player is open, re-requests
   them every 10 minutes, and shows the frame with the logo on a plate.
+- Live TV is the landing page: a guide with pinned channels first, two hours across (90 or 60 minutes on narrower
+  screens) and the focused programme described above. Only visible rows are in the DOM; a synthetic library of 31,000
+  channels and 34,000 movies moved a row in 6 ms (median) with Chromium's CPU throttled 6x. Up and Down keep the time, Left and Right
+  step by programme and slide the window, Left past the first cell reaches the channel (Watch, Pin, Move to first
+  place) and then the menu. Back returns to now and the first row, then the menu. Channel up/down page the list.
+- Schedules load per visible channel from `player_api.php?action=get_short_epg` on the stream's own host when the link has
+  the `/live/<user>/<pass>/<id>` shape (`AirwaveGuide.Schedules`), through the relay's `/api/schedule/` for relay items.
+  Browsers without the relay need the provider to allow CORS. An imported XMLTV file wins. Nothing is stored.
 - Tiles load artwork only near the viewport, six at a time, and show the name on a
   flat tint until an image arrives or when it fails. XMLTV `<icon>` on the current
   programme replaces a live tile's image, with the channel logo on a plate; those icon
@@ -218,6 +226,7 @@ no earlier Git history, tag, merged PR or removal record to reconstruct here.
 | 2026-10-25 | Live tiles show a still of the channel, grabbed serially through the relay (ffmpeg) and natively on Apple (mpv), with the logo as fallback | `843add1` |
 | 2026-11-14 | Samsung AVPlay starts after 4 s of buffered media and explains failed starts, including a provider's stream limit | `6d12d97` |
 | 2026-12-25 | Choosing a score opens a list of matching channels instead of playing the first; matching covers team streams in every league, network abbreviations and local stations | branch `claude/project-thread-re16iz` |
+| 2026-12-26 | Live TV became a TV guide and the landing page, with pinned channels first, schedules loaded per visible channel and remote navigation built around it | branch `claude/project-thread-6eihez` |
 
 The initial import is evidence of the current implementation, not a claim that all its
 features were originally written in that commit. Pre-import observations are recorded
@@ -255,7 +264,7 @@ in `VERIFICATION.md`; their private test data and screenshots are deliberately a
 ## Removed and abandoned
 
 The interface redesign removed `app/assets/horizon.svg` (decorative placeholder artwork) and
-folded the separate Guide destination into Live TV as a Channels / Guide switch. No other
+folded the separate Guide destination into Live TV as a Channels / Guide switch. The guide then replaced both that switch and the shelf-based Home page. No other
 tracked files or shipped features have been removed.
 Two AVPlayer start-up ideas were measured and dropped in `76cdad6`: serving the first playlist from a single
 fetch through a resource loader (no faster against a live-style test stream) and disabling
@@ -274,7 +283,7 @@ catalogs, device exports, user-specific verification details or credential-beari
 3. Apple TV (`Airwave-tvOS`) has run only in the simulator with synthetic streams; device playback, dictation and Siri are unverified. Focus returns to the tile that started playback, not the last channel surfed to. Resuming a movie needs a source that honours HTTP Range; when one does not, the Apple TV player says it is starting from the beginning (the web and macOS/iOS players restart silently). Building needs Xcode's tvOS platform component. It has no XMLTV guide, sports scores, live tile stills or casting yet, and Siri "play X in Airwave" would need media intents. Samsung voice commands are tested against a stub only.
 4. Physical Samsung/iPhone playback, remote behavior, certificates and store distribution
    remain unverified. The Apple build commands compile without signing; no CI Apple job exists.
-5. Series episode resolution, provider refresh/login UI, automatic provider guide population, catch-up, DVR,
+5. Series episode resolution, provider refresh/login UI, schedules for private libraries on Apple (the bridge has no schedule request), catch-up, DVR,
    multiview, DRM integration and cloud sync are not implemented.
 6. Apple targets play MKV/AVI and raw MPEG-TS through mpv (MPVKit 1.0.0); the browser and Samsung
    still need a remux/transcode strategy for those, and imported-library count is not a compatibility
