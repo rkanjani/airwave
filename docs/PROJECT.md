@@ -173,8 +173,11 @@ CI runs on GitHub Actions. There is no analytics, cloud-sync or Airwave account 
   side plus its league (a name pairing it with another opponent is a different game; college nicknames
   never count alone), then the broadcaster's channel through common abbreviations (FS1, NFL Net) and
   its local stations (sister channels such as FOX News and services ending in "+" never match).
-  Matching always uses tidied names, whatever the display setting. With no match the dialog says what
-  was searched (`tests/sports.test.cjs`). Matching is heuristic and has only been exercised with synthetic playlists.
+  Names dated away from the game, marked ENDED
+  or labelled for another league are ignored, as are divider headings and repeated name and group pairs.
+  Schools must be named in full, and local stations favour the teams' cities. Matching always uses tidied names, whatever the display setting. With no match the dialog says what
+  was searched (`tests/sports.test.cjs`). Matching is heuristic. Channels named per game match only while the library is current: a saved
+  playlist keeps old event names.
 - Bridge request IDs correlate responses; playback tokens reject stale events. Default
   native timeout is 30 seconds, document picking 5 minutes (`tests/platform.test.cjs`).
 - Casting a relay item mints one cast token through the cookie-guarded `POST /api/cast`
