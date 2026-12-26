@@ -96,11 +96,11 @@ when the corresponding APIs exist. Search results start playback directly. Brows
 Callbacks are guarded by playback generation so abandoned streams cannot restart.
 On Samsung, AVPlay starts once 4 s of media has buffered (Samsung's minimum; the default is 10 s) or after 1 s of
 buffering, whichever is first. A three-part bar shows connecting (and retries), buffering and the first picture. A saved position is set before preparing, so it is buffered
-once. Switching channels waits 0.3 s, or as long as the provider turned out to need, and refused starts retry quickly. A failed start names its cause: the provider's stream limit, an expired or rejected account, a missing
-channel, a server or network failure, or a format the TV can't decode. For links shaped `/live/<user>/<pass>/<id>`
-(also `/movie/`, `/series/` or no prefix) the cause comes from the stream host's own `player_api.php` account report;
-otherwise from one request to the stream link. The check runs only after AVPlay's retries give up and 1.5 s has
-passed, so it never holds a provider connection alongside the player.
+once. Switching channels waits 0.3 s, or as long as the provider turned out to need, and refused starts retry quickly. While
+connecting and after a failure, the player says whether the channel, the provider, the account or the device is the
+problem, or that it can't tell. For links shaped `/live/<user>/<pass>/<id>` (also `/movie/`, `/series/` or no prefix) it asks the
+stream host's own `player_api.php`, which opens no stream; the stream link itself is requested only while AVPlay is
+closed. The browser goes by the status the relay passes on.
 In Chrome, `app/cast.js` adds a Cast button once a device is found; while casting, the same
 controls drive the receiver and disconnecting resumes locally. iOS uses the Cast SDK's own
 button and expanded controls from the native player. macOS and Samsung do not cast.

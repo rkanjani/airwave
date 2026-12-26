@@ -147,3 +147,19 @@ Not run on a Frame or against a real provider. A scratch harness ran `app/player
 These leave out network, redirect and decoder time. The page's own work from OK to AVPlay's `open` took 196 ms in Chromium with the CPU slowed six times and a synthetic 65,000-title library. Still to check on the Frame: that the firmware honours a 1 s buffering timeout, and that playback stays smooth after starting on a small buffer.
 
 The loading bar was checked in Chromium at 1920×1080 TV mode, 1360×820 and 390×844 with a stubbed AVPlay: connecting, a refused start, 55 % buffered, starting and shown, after which the controls hid as usual. The TV's real event order and percentages are not verified.
+
+## Channel or provider problem (2026-12-26)
+
+Checked in Chromium at 1920×1080 TV mode with a stubbed AVPlay that opens real HTTP links on a fake loopback provider. Time from OK to the final message:
+
+| Fake provider | Headline | Seconds |
+| --- | --- | --- |
+| Channel answers 405 | This channel isn't available | 0.7 |
+| Provider refuses all connections | Your provider isn't answering | 5.3 |
+| 403, account's one stream in use | Your stream is already in use | 13.7 |
+| 403, account has a free stream | Your provider refused this channel | 13.7 |
+| Channel answers 502, account service up | This channel isn't working | 13.7 |
+| Everything answers 503 | Your provider is having problems | 13.7 |
+| Channel answers 200 and sends nothing | This channel isn't sending any video | 30.6 |
+
+A provider that hangs instead of refusing takes about 14 s by the timers, covered by unit tests with a fake clock. Not run on the Frame or against a real provider, whose answers for an off-air channel may differ.
