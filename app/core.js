@@ -59,7 +59,7 @@
     }).join(' ');
   }
   function tidyName(raw,context){
-    context=context||{};var original=String(raw==null?'':raw).trim(),s=original.replace(/([^\s\u00B2\u00B3\u00B9\u02B0-\u02FF\u2C7C\u2C7D\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F])([\u00B2\u00B3\u00B9\u02B0-\u02FF\u2C7C\u2C7D\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F]+)/g,'$1 $2').normalize('NFKC').replace(/\u026A/g,'i'),region='',quality='',tags=[],notes=[];
+    context=context||{};var original=String(raw==null?'':raw).trim(),s=original.replace(/([\u1D2C-\u1D42])\u02B8/g,'$1Y').replace(/([^\s\u00B2\u00B3\u00B9\u02B0-\u02FF\u2C7C\u2C7D\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F])([\u00B2\u00B3\u00B9\u02B0-\u02FF\u2C7C\u2C7D\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F]+)/g,'$1 $2').normalize('NFKC').replace(/[ɪʏɴʀʟʙɢʜ]/g,function(c){return 'IYNRLBGH'['ɪʏɴʀʟʙɢʜ'.indexOf(c)];}),region='',quality='',tags=[],notes=[];
     function addQuality(token){for(var i=0;i<QUALITY.length;i++)if(QUALITY[i][1].test(token)){if(!quality||i<QUALITY.findIndex(function(q){return q[0]===quality;}))quality=QUALITY[i][0];return true;}return false;}
     function addTag(tag,list){list=list||tags;if(list.indexOf(tag)<0)list.push(tag);}
     s=s.replace(/[\p{So}\p{Cf}]/gu,' ').replace(/^[\s#=*~_.•·-]+|[\s#=*~_•·-]+$/g,'');var dropped='';
