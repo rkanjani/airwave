@@ -73,8 +73,8 @@ Apple TV -> AirwaveTV.swift (SwiftUI) -> JavaScriptCore app/core.js (parse, tidy
 
 `app/styles.css` switches between a labelled TV/desktop sidebar and, at 900px and below, a
 top bar plus five-tab bottom bar; screens of 1700px and wider scale the same layout for TV distance.
-In TV mode (Samsung, a large screen with no mouse, or `?tv=1`) the sidebar collapses to the current page's name in
-the top-left corner and opens over the dimmed page when the remote moves onto it, matching Airwave's tvOS app;
+In TV mode (Samsung, a large screen with no mouse, or `?tv=1`) the sidebar is hidden and
+opens over the dimmed page on Left at the page's edge, Back, or a mouse at the screen's left edge;
 tiles are 16:9 at 384 px and posters 248 px at 1080p, and the player drops its Back button for the remote's.
 The shared player shows a remote-scrubbable seek bar for movies and programme progress for live channels.
 The UI is shared. Apple playback picks an engine per title (`PlaybackPolicy` in `Airwave.swift`):
