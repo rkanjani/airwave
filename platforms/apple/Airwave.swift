@@ -1318,7 +1318,7 @@ struct AirwavePlayerControls: View {
         #endif
         .monospacedDigit().foregroundStyle(.white)
         .padding(.horizontal, 6).frame(height: chromeBar)
-        .background(Capsule().fill(Color.black.opacity(0.72)))
+        .glass(in: Capsule())
         .onHover { hovering = $0 }
     }
     private func clock(_ seconds: Double) -> String {
@@ -1459,13 +1459,32 @@ struct OverlayButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
-                .frame(width: size, height: size).background(Circle().fill(Color.black.opacity(hovering ? 0.82 : 0.62))).contentShape(Circle())
+                .frame(width: size, height: size).background(Circle().fill(.white.opacity(hovering ? 0.16 : 0))).glass(in: Circle()).contentShape(Circle())
         }
         .buttonStyle(PressStyle()).accessibilityLabel(label)
         #if os(macOS)
         .help(label)
         .onHover { h in withAnimation(.easeOut(duration: 0.12)) { hovering = h } }
         #endif
+    }
+}
+
+// The surface behind controls that float over video: Liquid Glass where the system has it, frosted material before that.
+// The dark tint keeps white symbols readable over a bright scene.
+extension View {
+    @ViewBuilder func glass<S: Shape>(in shape: S) -> some View {
+        #if compiler(>=6.2)
+        if #available(macOS 26, iOS 26, tvOS 26, *) {
+            glassEffect(.regular.tint(.black.opacity(0.35)), in: shape)
+        } else { frosted(in: shape) }
+        #else
+        frosted(in: shape)
+        #endif
+    }
+    private func frosted<S: Shape>(in shape: S) -> some View {
+        background(shape.fill(.black.opacity(0.3))).background(.ultraThinMaterial, in: shape)
+            .overlay(shape.stroke(.white.opacity(0.18), lineWidth: 1).allowsHitTesting(false))
+            .environment(\.colorScheme, .dark)
     }
 }
 

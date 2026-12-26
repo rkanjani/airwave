@@ -233,6 +233,7 @@ no earlier Git history, tag, merged PR or removal record to reconstruct here.
 | 2026-12-25 | Choosing a score opens a list of matching channels instead of playing the first; matching covers team streams in every league, network abbreviations and local stations | branch `claude/project-thread-re16iz` |
 | 2026-12-26 | Live TV became a TV guide and the landing page, with pinned channels first, schedules loaded per visible channel and remote navigation built around it | branch `claude/project-thread-6eihez` |
 | 2026-12-26 | Pinned channels became picture cards between the scores and the guide; pages dropped headings and totals, and Movies gained search and sorting | branch `claude/project-thread-6eihez` |
+| 2026-12-26 | Buttons, dialogs, the TV menu, phone bars, notices and player controls became translucent glass, on Apple through the system's own material | branch `claude/project-thread-5sv4bk` |
 
 The initial import is evidence of the current implementation, not a claim that all its
 features were originally written in that commit. Pre-import observations are recorded

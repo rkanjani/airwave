@@ -245,3 +245,38 @@ html.video-plane #shell{visibility:hidden}
 .no-flex-gap .row>*+*,.no-flex-gap .setting-panel>*+*,.no-flex-gap .live-top>*+*,.no-flex-gap .section-head>*+*,.no-flex-gap .page-header>*+*,.no-flex-gap .row-top>*+*{margin-left:1rem}.no-flex-gap .live-bar>*+*{margin-left:.875rem}
 .no-flex-gap .team>*+*{margin-left:.625rem}.no-flex-gap .game-top>*+*{margin-left:.75rem}.no-flex-gap .game-status.live:before{margin-right:.375rem}.no-flex-gap .league-chips>*{margin-bottom:.5rem}
 .no-flex-gap .page-home .team>*+*{margin-left:.5rem}.no-flex-gap .page-home .games>*+*{margin-left:.5rem}.no-flex-gap .guide-detail>*+*{margin-left:2rem}.no-flex-gap .page-home .game-top>*+*{margin:.125rem 0 0}
+
+/* Glass: every button, and every layer that floats over something, is a translucent sheet with a lit upper edge. The
+   colours above still apply where this block says nothing. Only layers with something behind them blur (dialogs, the
+   open TV menu, the phone bars, notices, player buttons); a button on the black page has nothing to blur, so it costs
+   nothing to draw. Guide cells stay opaque because the now line passes behind them. Focus is still the one solid white
+   control on screen, which is why a primary button is only brighter glass until it is focused. */
+:root{--pane:rgba(30,30,35,.95);--pane-line:rgba(255,255,255,.16);--pane-lit:rgba(255,255,255,.3);--sheen:linear-gradient(rgba(255,255,255,.15),rgba(255,255,255,.06));--sheen-strong:linear-gradient(rgba(255,255,255,.36),rgba(255,255,255,.22));--sheen-faint:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.05))}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--pane:rgba(30,30,35,.6)}}
+.button,.chip,.round,.tv .round:not(#toggle-play),.tv .player-buttons .button{border-color:var(--pane-line);background:var(--sheen);box-shadow:inset 0 1px 0 var(--pane-lit)}
+.button:hover,.chip:hover,.round:hover{background:linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.13))}
+.button.primary,#toggle-play{border-color:rgba(255,255,255,.4);background:var(--sheen-strong);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}.button.primary:hover,#toggle-play:hover{background:linear-gradient(rgba(255,255,255,.48),rgba(255,255,255,.32))}
+.button.danger{border-color:rgba(255,110,135,.4);background:linear-gradient(rgba(229,86,111,.28),rgba(229,86,111,.14))}.button.danger:hover{background:linear-gradient(rgba(229,86,111,.42),rgba(229,86,111,.26))}
+.chip.selected,.segmented button.selected,#cast.on{border-color:rgba(255,255,255,.75);background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.16))}.chip.selected .count{color:#ddd}
+.segmented,.searchbox,.setting-panel,.empty,.scores-note,.game{background:var(--sheen-faint);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.14)}.game:hover{background:var(--sheen)}.searchbox:focus-within{box-shadow:0 0 0 2px #fff}
+.nav-button.active,.tv #rail .nav-button.active,.tv #rail:not(.open):not(:hover) .nav-button.active{background:var(--sheen);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 var(--pane-lit)}
+/* Floating layers */
+.dialog,#toast,.tv #rail.open,.tv #rail:hover{border:1px solid var(--pane-line);background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,0) 40%),var(--pane);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 var(--pane-lit),0 1.25rem 3.5rem rgba(0,0,0,.55)}
+#modal{background:rgba(0,0,0,.42)}#toast{color:#fff}.tv.nav-open main{opacity:.55}
+.dialog p,.dialog .hint,.dialog .row-main small,.dialog .count{color:#cfcfcf}.dialog .error{color:#ffa3b0}.dialog .row{border-bottom-color:rgba(255,255,255,.1)}.tv #rail.open .nav-button:not(.active):not(:focus),.tv #rail:hover .nav-button:not(.active):not(:focus){color:#dcdcdc}
+.dialog input:not([type=checkbox]),.dialog textarea{border-color:rgba(255,255,255,.22);background:rgba(0,0,0,.38)}.dialog input::placeholder,.dialog textarea::placeholder{color:#bbb}
+.track{background:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}.track:hover,.game-channels .row:hover{background:rgba(255,255,255,.16)}
+#scrub-bubble{border:1px solid var(--pane-line);background:var(--pane);color:#fff}#scrub-bubble small{color:#ddd}
+/* Player buttons sit on moving pictures, so they carry a dark tint that keeps white icons readable over a bright scene. */
+#player .button,#player .round:not(#toggle-play){background:var(--sheen),rgba(24,24,28,.42)}#player .button:hover,#player .round:not(#toggle-play):hover{background:var(--sheen-strong),rgba(24,24,28,.42)}
+#player .button,#player .round,#scrub-bubble{-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+#player-ui:before{background:linear-gradient(rgba(0,0,0,.72) 30%,rgba(0,0,0,0))}#player-ui:after{background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.8) 50%)}
+@media(max-width:900px){html:not(.tv) #topbar,html:not(.tv) #rail{border-color:rgba(255,255,255,.1);background:rgba(14,14,17,.66);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}html:not(.tv) .nav-button.active{background:none;box-shadow:none}html:not(.tv) #rail .nav-button:not(.active):not(:focus){color:#c4c4c4}}
+/* Samsung draws video on a plane the page cannot read, so there is nothing to blur over it: a denser tint takes over. */
+html.video-plane{--pane:rgba(30,30,35,.92)}html.video-plane .dialog,html.video-plane #toast,html.video-plane #player .button,html.video-plane #player .round,html.video-plane #scrub-bubble{-webkit-backdrop-filter:none;backdrop-filter:none}html.video-plane #player .button,html.video-plane #player .round:not(#toggle-play){background:var(--sheen),rgba(24,24,28,.62)}
+@media(prefers-reduced-transparency:reduce){:root{--pane:#1c1c20}html:not(.tv) #topbar,html:not(.tv) #rail{background:#0c0c0c}}
+/* Focus, restated last so no glass rule can soften it. */
+.button:focus,.chip:focus,.segmented button:focus,.track:focus,.icon-button:focus,.nav-button:focus,.tv #rail .nav-button:focus,.tv #rail:not(.open):not(:hover) .nav-button.active:focus,html:not(.tv) .nav-button:focus,#player .button:focus,#player .round:not(#toggle-play):focus,#player #toggle-play:focus,.voice-button:focus{outline:0;border-color:#fff;background:#fff;color:#000;box-shadow:0 0 0 3px rgba(255,255,255,.28),0 .25rem 1.5rem rgba(255,255,255,.22)}
+.button.primary:focus,#toggle-play:focus{background:#fff;color:#000}.chip:focus .count,.track:focus .count,.track:focus small{color:#555}.group-list .track:focus{box-shadow:none}
+.row:focus{background:rgba(255,255,255,.18)}.game:focus{background:var(--sheen);box-shadow:0 0 0 3px #fff}
+.voice-button.listening{border-color:var(--accent);background:var(--accent);color:#000}
