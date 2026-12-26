@@ -1,5 +1,5 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {upstream,readLimited,readBytes,pipeMedia}=require('../server/network.cjs'),{makeLibrary,rewriteManifest}=require('../server/library.cjs'),{makeArtwork}=require('../server/artwork.cjs'),{parseSchedule}=require('../app/guide.js'),{makeShows}=require('../server/shows.cjs'),{makeCast,castHandler,lanAddress}=require('../server/cast.cjs'),{makePreviews,grabFrame,findFfmpeg,ffmpegDecoder}=require('../server/preview.cjs');
+const {upstream,upstreamFor,readLimited,readBytes,pipeMedia}=require('../server/network.cjs'),{makeLibrary,rewriteManifest}=require('../server/library.cjs'),{makeArtwork}=require('../server/artwork.cjs'),{parseSchedule}=require('../app/guide.js'),{makeShows}=require('../server/shows.cjs'),{makeCast,castHandler,lanAddress}=require('../server/cast.cjs'),{makePreviews,grabFrame,findFfmpeg,ffmpegDecoder}=require('../server/preview.cjs');
 const root=path.resolve(__dirname,'../app'),port=Number(process.env.AIRWAVE_PORT)||4317,host='127.0.0.1:'+port,origin='http://'+host,token=crypto.randomBytes(32).toString('hex');
 const ffmpeg=process.env.AIRWAVE_LIBRARY_PATH?findFfmpeg():'';
 const catalog=process.env.AIRWAVE_LIBRARY_PATH?JSON.parse(fs.readFileSync(process.env.AIRWAVE_LIBRARY_PATH,'utf8')):null,library=catalog&&makeLibrary(catalog,{previews:!!ffmpeg});
@@ -12,7 +12,7 @@ const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg
 // Shared by the loopback app and the cast listener; register decides which prefix rewritten playlist entries carry.
 async function proxy(req,res,pathname,register){const resource=library.resources.get(pathname);if(!resource){res.writeHead(404);return res.end();}
 if(resource.kind==='image'){const art=await artwork.get(pathname,resource.url);if(!art){res.writeHead(404);return res.end();}res.setHeader('Content-Type',art.type);res.setHeader('Cache-Control','private, max-age=86400');return res.end(art.body);}if(previews)previews.playing();const headers={};if(req.headers.range&&/^bytes=\d*-\d*$/.test(req.headers.range))headers.Range=req.headers.range;
-try{const result=await upstream(resource.url,headers),up=result.response;res.on('close',()=>up.destroy());
+try{const result=await upstreamFor(res,resource.url,headers),up=result.response;
 if(up.statusCode<200||up.statusCode>=300){up.resume();res.writeHead(502);return res.end('The stream source is unavailable.');}
 if(resource.kind==='hls'||/mpegurl/i.test(up.headers['content-type']||'')){const body=rewriteManifest(await readLimited(up,2*1024*1024),result.url,register);res.setHeader('Content-Type','application/vnd.apple.mpegurl');return res.end(body);}
 return pipeMedia(up,res);
