@@ -172,6 +172,8 @@ html.video-plane #shell{visibility:hidden}
 #cast[hidden],#cast-note[hidden]{display:none}#cast.on{border-color:#fff;background:var(--raised)}
 #cast-note{position:absolute;z-index:1;top:38%;left:20%;right:20%;text-align:center;font-size:1.5rem;font-weight:600}#player.is-casting #player-status{top:46%;color:var(--muted);font-size:1rem}#player.is-casting #video,#player.is-casting #audio-tracks{display:none}
 .keyboard-hint{margin-top:.5rem;color:var(--faint);font-size:.8125rem}
+/* Over video the buttons are solid, so nothing shows through them. */
+.player-top .button,.player-top .round,.player-buttons .button,.player-buttons .round{background:var(--raised)}.player-top .button:hover,.player-top .round:hover,.player-buttons .button:hover,.player-buttons .round:hover{background:var(--nested)}
 /* Focus: outlined controls fill white, filled ones gain a ring, surfaces gain a ring and lift. Selection stays outlined, so
    what is focused never looks like what is selected. scroll-margin keeps a shelf's title and the next tile in view. */
 .button:not(.primary):focus,.chip:focus,.segmented button:focus,.round:not(#toggle-play):focus,.icon-button:focus,.link:focus{outline:0;border-color:#fff;background:#fff;color:#000;box-shadow:none}.chip:focus .count{color:#555}
@@ -219,7 +221,7 @@ html.video-plane #shell{visibility:hidden}
 .tv #player-ui:before{height:13rem;background:linear-gradient(rgba(0,0,0,.88) 35%,rgba(0,0,0,0))}.tv #player-ui:after{height:22rem;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.92) 55%)}
 .tv #player-meta,.tv #live-info small,.tv #player-aside,.tv .seek-times span+span,.tv .live-bar{color:#e2e2e2}.tv .player-top,.tv .player-bottom{text-shadow:0 1px .5rem rgba(0,0,0,.6)}
 .tv .player-bottom{left:4rem;right:4rem;bottom:3rem}.tv .seek-track{height:.333rem}.tv #seekbar:focus .seek-track{height:.5rem}
-.tv .round:not(#toggle-play),.tv .player-buttons .button{border-color:transparent;background:rgba(255,255,255,.16)}.tv .round:not(#toggle-play):focus,.tv .player-buttons .button:focus{background:#fff;color:#000}
+.tv .round:not(#toggle-play),.tv .player-buttons .button{border-color:var(--control);background:var(--raised)}.tv .round:not(#toggle-play):focus,.tv .player-buttons .button:focus{background:#fff;color:#000}
 /* Narrow screens: the sidebar folds into a top bar and a five-tab bottom bar. */
 @media(max-width:900px){
 :root{--gutter:1.25rem;--guide-col:7rem}main{margin-left:0;padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
@@ -256,3 +258,5 @@ html.video-plane #shell{visibility:hidden}
 .no-flex-gap .show-head>*+*{margin-left:2rem}
 .no-flex-gap .team>*+*{margin-left:.625rem}.no-flex-gap .game-top>*+*{margin-left:.75rem}.no-flex-gap .game-status.live:before{margin-right:.375rem}.no-flex-gap .league-chips>*{margin-bottom:.5rem}
 .no-flex-gap .page-home .team>*+*{margin-left:.5rem}.no-flex-gap .page-home .games>*+*{margin-left:.5rem}.no-flex-gap .guide-detail>*+*{margin-left:2rem}.no-flex-gap .page-home .game-top>*+*{margin:.125rem 0 0}
+/* Menus of short actions are only as wide as those need; dialogs with sentences or fields keep the full width. */
+.dialog.stacked,.dialog.sort-dialog:not(.versions){width:20rem}.dialog.stacked{padding:1.5rem}.dialog.stacked .actions{gap:.875rem;margin-top:1.25rem}.dialog.stacked .button{min-height:2.75rem;font-size:.9375rem}.dialog.stacked h2{font-size:1.25rem;overflow-wrap:anywhere}
