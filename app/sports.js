@@ -20,7 +20,7 @@
   }
   // Live games first, then the next to start, then the most recently finished.
   function sortGames(games){var rank={in:0,pre:1,post:2};return games.slice().sort(function(a,b){return rank[a.state]-rank[b.state]||(a.state==='post'?b.start-a.start:a.start-b.start)||a.name.localeCompare(b.name);});}
-  function norm(s){return ' '+String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';}
+  function norm(s){s=String(s||'');if(/[^\x00-\x7f]/.test(s))s=s.normalize('NFKD').replace(/[̀-ͯ]/g,'');return ' '+s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';}
   function teamKeys(t){var keys=[];[t.name,t.short,t.nickname].forEach(function(k){k=norm(k);if(k.trim().length>=3&&keys.indexOf(k)<0)keys.push(k);});return keys;}
   function mentions(haystack,keys){return keys.some(function(k){return haystack.indexOf(k)>=0;});}
   // Words that place a channel or programme in a league. Weak names (a city, "DAL") and single-team streams need one of these.
@@ -64,8 +64,11 @@
     // Weak names are only trusted around a "vs" or "@", and the two sides must be different words ("New York @ New York").
     function both(s,context){var h=norm(s);if(mentions(h,home)&&mentions(h,away))return true;if(!VERSUS.test(s)||!marked(game.league,norm(context)))return false;
       var halves=s.split(VERSUS);return halves.slice(1).some(function(half,i){var a=norm(halves[i]),b=norm(half);return mentions(a,homeWeak)&&mentions(b,awayWeak)||mentions(a,awayWeak)&&mentions(b,homeWeak);});}
+    // Libraries can hold tens of thousands of channels, so names that mention nothing relevant are skipped before the costlier tidying.
+    var hints=homeWeak.concat(awayWeak);nets.forEach(function(n){hints=hints.concat(n.names);});hints=hints.map(function(k){return k.trim();});
     channels.forEach(function(x,index){
-      if(x.kind!=='live')return;var score=0,reason='',network='',label=display(x),shown=norm(label),raw=norm(x.name),group=norm(x.group);
+      if(x.kind!=='live')return;var raw=norm(x.name);if(!(programs[x.epgId]||[]).length&&!mentions(raw,hints))return;
+      var score=0,reason='',network='',label=display(x),shown=norm(label),group=norm(x.group);
       function take(s,why){if(s>score){score=s;reason=why;}}
       (programs[x.epgId]||[]).forEach(function(p){if(p.end>from&&p.start<until&&(both(p.title,p.title+' '+(p.description||'')+' '+x.name)||both(p.title+' '+(p.description||''),'')))take(p.start<=now&&p.end>now?110:100,'guide');});
       if(score<90&&(both(x.name,x.name+' '+x.group)||both(label,x.name+' '+x.group)))take(90,'event');
