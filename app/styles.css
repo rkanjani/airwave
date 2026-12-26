@@ -64,6 +64,7 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 .shows-wait{padding:2rem 0;color:var(--muted);font-size:.9375rem}
 .show-head{display:flex;gap:2rem;margin-bottom:1.75rem}.show-poster{flex:none;width:11rem;height:16.5rem}.show-about{display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0}.show-about h1{font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}.show-about h1 .badges{margin-left:.75rem}
 .show-plot{display:-webkit-box;max-width:52rem;margin-top:.75rem;color:var(--muted);font-size:.9375rem;line-height:1.5;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3}.show-about .actions{margin-top:1.25rem}.show-about .button{max-width:100%}.show-about .button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.episodes .art-name{font-size:1.75rem;color:var(--muted)}.episodes.plain .art{height:3.25rem;align-items:center;padding:0 .875rem}.episodes.plain .art-name{font-size:1.25rem}.track .row-main{padding:.5rem 0}.track .row-main small{color:var(--muted)}
 .art-done{position:absolute;z-index:1;right:.5rem;bottom:.5rem;display:flex;align-items:center;justify-content:center;width:1.5rem;height:1.5rem;border-radius:50%;background:rgba(0,0,0,.72)}.art-done svg{width:.875rem;height:.875rem}
 
 /* Filters */
@@ -211,7 +212,7 @@ html.video-plane #shell{visibility:hidden}
 .tv .cards{gap:1.667rem;margin:0 -1.25rem;padding:1.25rem 1.25rem 1rem}.tv .card{flex-basis:16rem;border-radius:.667rem}.tv .art{height:9rem;border-radius:.667rem}.tv .art-name{font-size:1.333rem}
 .tv .card.movie{flex-basis:10.333rem}.tv .movie .art{height:15.5rem}
 .tv .grid{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:2.333rem 1.667rem;padding-top:.75rem}.tv .grid.movies{grid-template-columns:repeat(auto-fill,minmax(10.333rem,1fr))}
-.tv .page-show{padding-top:6.25rem}.tv .show-head{gap:2.333rem;margin-bottom:1.25rem}.tv .show-poster{width:9.5rem;height:14.25rem}.tv .show-about h1{font-size:2.333rem}.tv .show-plot{max-width:46rem;font-size:1rem}.tv .shows-wait{font-size:1.0833rem}.tv .show-head .button{scroll-margin:20rem 3rem 3rem}.tv .seasons{margin-bottom:.25rem}
+.tv .page-show{padding-top:6.25rem}.tv .show-head{gap:2.333rem;margin-bottom:1.25rem}.tv .show-poster{width:9.5rem;height:14.25rem}.tv .show-about h1{font-size:2.333rem}.tv .show-plot{max-width:46rem;font-size:1rem}.tv .shows-wait{font-size:1.0833rem}.tv .show-head .button{scroll-margin:20rem 3rem 3rem}.tv .seasons{margin-bottom:.25rem}.tv .episodes.plain{gap:1.5rem 1.667rem}.tv .episodes.plain .art{height:3.5rem}.tv .sort-dialog.versions{width:34rem}
 .tv .art{transition:transform .15s,filter .15s,opacity .15s}.tv .card:focus .art{transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 1.25rem 2.5rem rgba(0,0,0,.7)}.tv .cards:focus-within .card:not(:focus) .art,.tv .grid:focus-within .card:not(:focus) .art{opacity:.8}
 .tv .card-info{padding:.833rem 0 0}.tv .footnotes,.tv .keyboard-hint,.tv .card-sub{color:var(--muted)}.tv .card-title{font-size:1.0833rem;font-weight:600}.tv .card-sub{font-size:.9167rem}.tv .card:focus .card-sub{color:var(--muted)}
 .tv .chip,.tv .segmented button{min-height:2.333rem;padding:0 1.167rem;font-size:1rem}.tv .chips{margin-bottom:1rem}

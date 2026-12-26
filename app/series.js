@@ -24,7 +24,7 @@
     var names=Object.create(null),codes=Object.create(null),host=C.hash(account.host),seen=new Set();(Array.isArray(categories)?categories:[]).forEach(function(c){if(c)names[c.category_id]=text(c.category_name);});
     var list=(Array.isArray(body)?body:[]).slice(0,60000).filter(function(s){var id=s&&text(s.series_id,20);if(!/^\d+$/.test(id||'')||!text(s.name||s.title)||seen.has(id))return false;seen.add(id);var m=CODE.exec(text(s.name||s.title));if(m)codes[m[1]]=(codes[m[1]]||0)+1;return true;});
     return list.map(function(s){
-      var name=text(s.name||s.title),m=CODE.exec(name),tag=m&&codes[m[1]]>=5?m[1]:'',id=text(s.series_id,20),clean=(tag?name.slice(m[0].length):name).replace(/\s*\([A-Z]{2}\)\s*$/,''),tmdb=/^[1-9]\d*$/.test(text(s.tmdb,20))?text(s.tmdb,20):'',year=yearOf((/\((\d{4})\)\s*$/.exec(clean)||[])[1],s.year,s.releaseDate,s.release_date);
+      var name=text(s.name||s.title),m=CODE.exec(name),tag=m&&(codes[m[1]]>=5||/^4K-/.test(m[1]))?m[1]:'',id=text(s.series_id,20),clean=(tag?name.slice(m[0].length):name).replace(/\s*\([A-Z]{2}\)\s*$/,''),tmdb=/^[1-9]\d*$/.test(text(s.tmdb,20))?text(s.tmdb,20):'',year=yearOf((/\((\d{4})\)\s*$/.exec(clean)||[])[1],s.year,s.releaseDate,s.release_date);
       clean=clean.replace(/\s*\(\d{4}\)\s*$/,'')||name;
       return {uid:host+'-'+id,id:'show-'+(tmdb?'t'+tmdb:host+'-'+id),key:tmdb||clean.toLowerCase()+'\n'+year,name:name,clean:clean,group:names[s.category_id]||'',logo:C.httpUrl(text(s.cover,2000)),year:year,version:{series:id,tag:tag,group:names[s.category_id]||''}};
     });
@@ -35,7 +35,7 @@
   function merge(entries,language){
     var by=new Map(),seen=new Set(),mine=String(language||'').slice(0,2).toUpperCase();entries.forEach(function(e){if(seen.has(e.uid))return;seen.add(e.uid);var s=by.get(e.key);if(!s)by.set(e.key,[e]);else s.push(e);});
     return Array.from(by.values()).map(function(list){
-      list=list.map(function(e,i){return {e:e,i:i,late:FOREIGN.test(e.version.tag)&&e.version.tag!==mine?1:0};}).sort(function(a,b){return a.late-b.late||a.i-b.i;}).map(function(o){return o.e;});
+      list=list.map(function(e,i){e.version.foreign=FOREIGN.test(e.version.tag)&&e.version.tag!==mine;return {e:e,i:i,late:e.version.foreign?1:0};}).sort(function(a,b){return a.late-b.late||a.i-b.i;}).map(function(o){return o.e;});
       var first=list[0];return {id:first.id,name:first.name,clean:first.clean,kind:'show',group:first.group,logo:first.logo,year:first.year,versions:list.map(function(e){return e.version;})};
     });
   }
@@ -71,6 +71,11 @@
     var list=Array.from(shows.values());list.forEach(function(s){s.versions[0].episodes=inOrder(s.versions[0].episodes);});return list;
   }
   function seasons(episodes){var out=[];episodes.forEach(function(e){if(out.indexOf(e.season)<0)out.push(e.season);});return out;}
+  // The version to open first: the one with the most episodes, since some copies hold only a few seasons. found has one entry
+  // per version, null where it did not load. Versions in another language count only when there is nothing else.
+  function fullest(versions,found){
+    var best=-1;[false,true].forEach(function(foreign){if(best>=0)return;versions.forEach(function(v,i){if(!!v.foreign===foreign&&found[i]&&found[i].episodes.length&&(best<0||found[i].episodes.length>found[best].episodes.length))best=i;});});return Math.max(0,best);
+  }
   function watched(h){return !!h&&(!!h.done||h.duration>0&&h.time>=h.duration*.95);}
   // Where to carry on: the episode watched last, or the one after it once that is finished. Null after the final episode.
   // Another version of the show has other IDs, so its episodes are found by season and number.
@@ -85,5 +90,5 @@
     var by=new Map();Object.keys(history).forEach(function(id){var h=history[id];if(!h||!h.show)return;var was=by.get(h.show);if(!was||h.updated>was.updated)by.set(h.show,h);});
     return Array.from(by.values()).filter(function(h){return !(h.last&&watched(h));}).sort(function(a,b){return b.updated-a.updated;});
   }
-  return {accounts:accounts,categoriesUrl:categoriesUrl,listUrl:listUrl,infoUrl:infoUrl,parseShows:parseShows,merge:merge,inGroup:inGroup,latest:latest,parseEpisodes:parseEpisodes,describe:describe,episodeTitle:episodeTitle,group:group,seasons:seasons,watched:watched,upNext:upNext,continuing:continuing};
+  return {accounts:accounts,categoriesUrl:categoriesUrl,listUrl:listUrl,infoUrl:infoUrl,parseShows:parseShows,merge:merge,inGroup:inGroup,latest:latest,parseEpisodes:parseEpisodes,describe:describe,episodeTitle:episodeTitle,group:group,seasons:seasons,fullest:fullest,watched:watched,upNext:upNext,continuing:continuing};
 });

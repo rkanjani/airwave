@@ -18,6 +18,11 @@ test('copies of a show become one, with the viewer’s language first and every 
   assert.ok(V.inGroup(shows,'French').includes(harbor)&&V.inGroup(shows,'4K').includes(harbor));
   assert.deepEqual(C.sortMovies(shows,'az').slice(0,2).map(s=>s.clean),['FBI - Origins','Filler 4K-NF1']);
 });
+test('the fullest version in the viewer’s language opens first',()=>{
+  const v=[{},{},{foreign:true}],has=n=>({episodes:Array(n).fill({})});
+  assert.equal(V.fullest(v,[has(5),has(9),has(20)]),1);assert.equal(V.fullest(v,[null,has(0),has(20)]),2);assert.equal(V.fullest(v,[null,null,null]),0);
+  assert.equal(V.merge(V.parseShows([row(1,'4K-NF - Rare')],[],account),'en')[0].clean,'Rare');
+});
 test('episodes are read by season, in order, with their own titles',()=>{
   const show={id:'show-t77',name:'NF - Harbor',clean:'Harbor',group:'Netflix'},found=V.describe(V.parseEpisodes(info,account),show);
   assert.equal(found.plot,'A quiet town.');assert.deepEqual(found.episodes.map(e=>[e.season,e.number,e.episodeTitle]),[[1,1,'Pilot'],[1,2,''],[2,1,'Return']]);

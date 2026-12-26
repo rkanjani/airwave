@@ -129,3 +129,5 @@ Checked in headless Chromium with synthetic libraries, stubbed schedules and arr
 ## TV Shows (2026-12-26)
 
 Checked in headless Chromium with a synthetic provider (10,000 series, 34,000 movies), stubbed playback and, in 1920x1080 TV mode, arrow keys only: opening the page, search, sort and group controls, a show's seasons and versions, resuming, finishing an episode, Back to the same results, and a provider that fails then recovers. Layout was also viewed at 1360x820 and 390x844. Playback of real episodes, Samsung hardware and the Apple apps were not checked here.
+
+The list and eight shows were then checked on the owner's Mac against the real provider, in Chrome: 10,025 series became 7,670 shows, the first open took 3.0 s, sorts 4 to 16 ms, and no page errors appeared. It led to opening the fullest version first, showing what each version holds, and compact tiles for seasons whose pictures are missing. A planned playback test has not run, because the provider reported its one stream in use.
