@@ -41,14 +41,14 @@
   // Movies in the viewer's order: by name without a service code or leading article, or by the release year in the item or
   // its name, with undated films last. The empty order keeps the playlist's.
   function sortMovies(items,by){if(by!=='az'&&by!=='new'&&by!=='old')return items;var now=new Date().getFullYear()+2;
-    function name(x){return String(x.name||'').toLowerCase().replace(/^[a-z]{2}( - |[|:]\s*)/,'').replace(/^[^a-z0-9\u00c0-\uffff]+/,'').replace(/^(the|an?) (?=\S)/,'');}
+    function name(x){return String(x.clean||x.name||'').toLowerCase().replace(/^[a-z]{2}( - |[|:]\s*)/,'').replace(/^[^a-z0-9\u00c0-\uffff]+/,'').replace(/^(the|an?) (?=\S)/,'');}
     function year(x){var y=Number(x.year);if(!y){var m=String(x.name||'').match(/[([](19\d\d|20\d\d)[)\]]|[- ](19\d\d|20\d\d)\s*$/);y=m?Number(m[1]||m[2]):0;}return y>=1880&&y<=now?y:0;}
     return items.map(function(x,i){return {x:x,i:i,k:by==='az'?name(x):year(x)};}).sort(function(a,b){if(a.k===b.k)return a.i-b.i;if(by==='az')return a.k<b.k?-1:1;if(!a.k||!b.k)return a.k?-1:1;return by==='new'?b.k-a.k:a.k-b.k;}).map(function(o){return o.x;});}
   // Playlist names carry provider decoration: region prefixes, divider runs, styled Unicode letters and quality tags.
   // Tidying returns the readable name, the quality and stream tags it removed for badges, and the feed notes (RAW, frame
   // rate) it dropped without a badge.
-  var QUALITY=[['8K',/^(8k|4320p)$/i],['4K',/^(4k|uhd|2160p)$/i],['FHD',/^(fhd|1080[pi])$/i],['HD',/^(hd|720p)$/i],['SD',/^(sd|480[pi]|576[pi])$/i]];
-  var ACRONYMS=/^(A&E|ABC|ACC|AMC|AXN|BBC|BEIN|BET|CBC|CNN|CTV|C-SPAN|DAZN|ESPN|ESPNU|EU|HBO|IFC|ION|ITV|MASN|NASA|NBA|NESN|NFL|OAN|OWN|RAI|RTE|SEC|TUDN|TV|UFC|UK|US|USA|WWE|YES)$/;
+  var QUALITY=[['8K',/^(8k|4320p)$/i],['4K',/^(4k|uhd|2160p|3840p)$/i],['FHD',/^(fhd|1080[pi])$/i],['HD',/^(hd|720p)$/i],['SD',/^(sd|480[pi]|576[pi])$/i]];
+  var ACRONYMS=/^(A&E|ABC|ACC|AMC|AXN|BBC|BEIN|BET|CBC|CNN|CTV|C-SPAN|DAZN|ESPN|ESPNU|EU|HBO|IFC|ION|ITV|MASN|NASA|NBA|NESN|NFL|OAN|OWN|RAI|RTE|SEC|TUDN|TV|UFC|UK|US|USA|VIP|WWE|YES)$/;
   var SMALL=/^(an|and|at|de|del|el|et|for|in|la|le|of|on|the|to|y)$/i;
   function words(s){return String(s||'').normalize('NFKC').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);}
   function shouting(s){var letters=s.replace(/[^A-Za-z]/g,'');return letters.length>=4&&letters===letters.toUpperCase();}
@@ -59,7 +59,7 @@
     }).join(' ');
   }
   function tidyName(raw,context){
-    context=context||{};var original=String(raw==null?'':raw).trim(),s=original.replace(/([^\s\u02B0-\u02FF\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F])([\u02B0-\u02FF\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F]+)/g,'$1 $2').normalize('NFKC').replace(/\u026A/g,'i'),region='',quality='',tags=[],notes=[];
+    context=context||{};var original=String(raw==null?'':raw).trim(),s=original.replace(/([\u1D2C-\u1D42])\u02B8/g,'$1Y').replace(/([^\s\u00B2\u00B3\u00B9\u02B0-\u02FF\u2C7C\u2C7D\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F])([\u00B2\u00B3\u00B9\u02B0-\u02FF\u2C7C\u2C7D\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F]+)/g,'$1 $2').normalize('NFKC').replace(/[ɪʏɴʀʟʙɢʜ]/g,function(c){return 'IYNRLBGH'['ɪʏɴʀʟʙɢʜ'.indexOf(c)];}),region='',quality='',tags=[],notes=[];
     function addQuality(token){for(var i=0;i<QUALITY.length;i++)if(QUALITY[i][1].test(token)){if(!quality||i<QUALITY.findIndex(function(q){return q[0]===quality;}))quality=QUALITY[i][0];return true;}return false;}
     function addTag(tag,list){list=list||tags;if(list.indexOf(tag)<0)list.push(tag);}
     s=s.replace(/[\p{So}\p{Cf}]/gu,' ').replace(/^[\s#=*~_.•·-]+|[\s#=*~_•·-]+$/g,'');var dropped='';
@@ -77,7 +77,7 @@
     for(var i=0;i<parts.length;i++){
       var part=parts[i],token=part.replace(/^[\[(\/]+|[\])\/]+$/g,''),first=!kept.length,fps=/^(\d{2,3})$/.test(token)&&/^fps$/i.test(parts[i+1]||'')?token:(/^(\d{2,3})fps$/i.exec(token)||[])[1];
       if(fps&&!first){addTag(fps+' FPS',notes);if(/^\d+$/.test(token))i++;continue;}
-      if(/^(8k|4k|uhd|2160p|4320p|1080[pi]|720p|576[pi]|480[pi])$/i.test(token)&&addQuality(token))continue;
+      if(/^(8k|4k|uhd|2160p|3840p|4320p|1080[pi]|720p|576[pi]|480[pi])$/i.test(token)&&addQuality(token))continue;
       if(!first&&addQuality(token))continue;
       if(!first&&/^(hdr|hdr10\+?)$/i.test(token)){addTag('HDR');continue;}
       if(!first&&/^(hevc|h\.?265|x265)$/i.test(token)){addTag('HEVC');continue;}

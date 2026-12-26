@@ -23,9 +23,10 @@ const init=next.init?(await fetchHead(next.init,1024*1024)).body:Buffer.alloc(0)
 throw new Error('Too many nested playlists');}
 // ffmpeg is optional: AIRWAVE_FFMPEG or ffmpeg on PATH; without it the relay offers no previews.
 function findFfmpeg(env=process.env){if(env.AIRWAVE_PREVIEWS==='0')return '';const bin=env.AIRWAVE_FFMPEG||'ffmpeg',probe=spawnSync(bin,['-hide_banner','-version'],{stdio:'ignore',timeout:5000});return probe.status===0?bin:'';}
+// Some channels label their video with a transfer curve ffmpeg cannot convert, so stills are read as bt709.
 // Interlaced broadcasts are deinterlaced; the width is fixed and the height follows the display aspect.
 function ffmpegDecoder(bin,{width=640,timeout=10000,maxOutput=1024*1024}={}){return (input,signal)=>new Promise((resolve,reject)=>{
-const child=spawn(bin,['-hide_banner','-loglevel','error','-protocol_whitelist','pipe','-i','pipe:0','-map','0:v:0','-frames:v','1','-vf','yadif=deint=interlaced,scale='+width+':trunc('+width+'/dar/2)*2,setsar=1','-q:v','4','-f','image2pipe','-c:v','mjpeg','pipe:1'],{stdio:['pipe','pipe','ignore'],timeout,signal});
+const child=spawn(bin,['-hide_banner','-loglevel','error','-protocol_whitelist','pipe','-i','pipe:0','-map','0:v:0','-frames:v','1','-vf','setparams=color_trc=bt709,yadif=deint=interlaced,scale='+width+':trunc('+width+'/dar/2)*2,setsar=1','-q:v','4','-f','image2pipe','-c:v','mjpeg','pipe:1'],{stdio:['pipe','pipe','ignore'],timeout,signal});
 const out=[];let size=0;child.stdout.on('data',chunk=>{size+=chunk.length;if(size>maxOutput)child.kill();else out.push(chunk);});child.stdin.on('error',()=>{});child.on('error',reject);
 child.on('close',code=>{const body=Buffer.concat(out);if(code===0&&body.length&&size<=maxOutput)resolve({type:'image/jpeg',body});else reject(new Error('No frame decoded'));});child.stdin.end(input);});}
 function makePreviews({grab,fresh=10*60*1000,failFor=30*60*1000,gap=1000,quiet=15000,maxQueue=24,maxTotal=32*1024*1024,now=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms))}){

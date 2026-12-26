@@ -444,8 +444,8 @@ struct TVNotice: View {
     @EnvironmentObject var library: TVLibrary
     var body: some View {
         if let text = library.notice {
-            Text(text).font(.callout.weight(.medium)).foregroundStyle(.white).padding(.horizontal, 36).padding(.vertical, 18)
-                .glass(in: Capsule()).padding(.bottom, 60).transition(.opacity)
+            Text(text).font(.callout.weight(.medium)).foregroundStyle(.black).padding(.horizontal, 36).padding(.vertical, 18)
+                .background(Capsule().fill(.white)).padding(.bottom, 60).transition(.opacity)
                 .task(id: text) { try? await Task.sleep(nanoseconds: 3_500_000_000); library.notice = nil }
         }
     }
@@ -726,7 +726,7 @@ struct TVPlayerScreen: View {
                 } else {
                     TVMPVScreen(state: state, item: item).id(ObjectIdentifier(state.engine))
                 }
-                if let note = player.loadingNote { Text(note).font(.headline).padding(30).glass(in: Capsule()) }
+                if let note = player.loadingNote { Text(note).font(.headline).padding(30).background(Capsule().fill(.black.opacity(0.7))) }
             } else if let failure = player.failure {
                 VStack(spacing: 40) {
                     Text(player.item?.title ?? "").font(.title2.weight(.semibold))

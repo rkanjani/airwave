@@ -73,8 +73,8 @@ Apple TV -> AirwaveTV.swift (SwiftUI) -> JavaScriptCore app/core.js (parse, tidy
 
 `app/styles.css` switches between a labelled TV/desktop sidebar and, at 900px and below, a
 top bar plus five-tab bottom bar; screens of 1700px and wider scale the same layout for TV distance.
-In TV mode (Samsung, a large screen with no mouse, or `?tv=1`) the sidebar collapses to the current page's name in
-the top-left corner and opens over the dimmed page when the remote moves onto it, matching Airwave's tvOS app;
+In TV mode (Samsung, a large screen with no mouse, or `?tv=1`) the sidebar is hidden and
+opens over the dimmed page on Left at the page's edge, Back, or a mouse at the screen's left edge;
 tiles are 16:9 at 384 px and posters 248 px at 1080p, and the player drops its Back button for the remote's.
 The shared player shows a remote-scrubbable seek bar for movies and programme progress for live channels.
 The UI is shared. Apple playback picks an engine per title (`PlaybackPolicy` in `Airwave.swift`):
@@ -233,7 +233,8 @@ no earlier Git history, tag, merged PR or removal record to reconstruct here.
 | 2026-12-25 | Choosing a score opens a list of matching channels instead of playing the first; matching covers team streams in every league, network abbreviations and local stations | branch `claude/project-thread-re16iz` |
 | 2026-12-26 | Live TV became a TV guide and the landing page, with pinned channels first, schedules loaded per visible channel and remote navigation built around it | branch `claude/project-thread-6eihez` |
 | 2026-12-26 | Pinned channels became picture cards between the scores and the guide; pages dropped headings and totals, and Movies gained search and sorting | branch `claude/project-thread-6eihez` |
-| 2026-12-26 | Buttons, dialogs, the TV menu, phone bars, notices and player controls became translucent glass, on Apple through the system's own material | branch `claude/project-thread-5sv4bk` |
+| 2026-12-26 | TV Shows page: provider series and playlist episodes with seasons, versions, Continue watching, search and sorting | branch `claude/project-thread-nnqwha` |
+| 2026-12-26 | A translucent restyle on a slate background was tried on a Samsung Frame and removed; the interface is solid on black again, with compact menus | branch `claude/project-thread-5sv4bk` |
 
 The initial import is evidence of the current implementation, not a claim that all its
 features were originally written in that commit. Pre-import observations are recorded
@@ -290,7 +291,7 @@ catalogs, device exports, user-specific verification details or credential-beari
 3. Apple TV (`Airwave-tvOS`) has run only in the simulator with synthetic streams; device playback, dictation and Siri are unverified. Focus returns to the tile that started playback, not the last channel surfed to. Resuming a movie needs a source that honours HTTP Range; when one does not, the Apple TV player says it is starting from the beginning (the web and macOS/iOS players restart silently). Building needs Xcode's tvOS platform component. It has no XMLTV guide, sports scores, live tile stills or casting yet, and Siri "play X in Airwave" would need media intents. Samsung voice commands are tested against a stub only.
 4. Physical Samsung/iPhone playback, remote behavior, certificates and store distribution
    remain unverified. The Apple build commands compile without signing; no CI Apple job exists.
-5. Series episode resolution, provider refresh/login UI, schedules for private libraries on Apple (the bridge has no schedule request), catch-up, DVR,
+5. Provider refresh/login UI, schedules and provider TV shows for private libraries on Apple (the bridge has no schedule request), catch-up, DVR,
    multiview, DRM integration and cloud sync are not implemented.
 6. Apple targets play MKV/AVI and raw MPEG-TS through mpv (MPVKit 1.0.0); the browser and Samsung
    still need a remux/transcode strategy for those, and imported-library count is not a compatibility

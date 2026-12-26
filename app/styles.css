@@ -1,5 +1,5 @@
-/* A soft slate ground, a little lighter towards the bottom, so glass has something to show against; the player stays black. Surfaces step up in lightness. The accent marks live data only: progress, the guide's now line, the player position. */
-:root{color-scheme:dark;--ground:#171b24;--ground-low:#202735;--surface:#2a3141;--raised:#343c4e;--nested:#3a4254;--now:#364056;--blank:#252b39;--line:#2b3140;--control:#566076;--text:#fff;--muted:#c3c8d3;--faint:#a5acba;--accent:#e4ae78;--negative:#e5566f;--sidebar:13.75rem;--gutter:2rem;--guide-col:12.5rem;--guide-gap:.5rem}
+/* One true-black ground; surfaces step up in lightness. The accent marks live data only: progress, the guide's now line, the player position. */
+:root{color-scheme:dark;--ground:#000;--surface:#111;--raised:#1c1c1c;--nested:#2a2a2a;--line:#1a1a1a;--control:#444;--text:#fff;--muted:#b4b4b4;--faint:#949494;--accent:#e4ae78;--negative:#e5566f;--sidebar:13.75rem;--gutter:2rem;--guide-col:12.5rem;--guide-gap:.5rem}
 html{font-size:16px}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--ground);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}body{overflow-x:hidden;font-size:.875rem}
 h1,h2,h3,p{margin:0}button,input,textarea,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;text-align:left;outline:0;transition:background-color .15s,color .15s,box-shadow .15s}
 button:focus,input:focus,textarea:focus,select:focus,[tabindex]:focus{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.45;cursor:default}button svg{width:1.125rem;height:1.125rem;flex:none}
@@ -19,8 +19,8 @@ button:focus,input:focus,textarea:focus,select:focus,[tabindex]:focus{outline:3p
 .nav-spacer{flex:1;min-height:1.5rem}#topbar{display:none}
 main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 .page{padding:1.75rem var(--gutter) 3rem}.page-header{display:flex;align-items:center;gap:1rem}.page-header>:not(h1){margin-bottom:1.25rem}.page-header .header-actions{flex:1;justify-content:flex-end;min-width:0}
-/* The menu already names the page, so its heading is only for screen readers. */
-.page-header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.page-header .clock{color:var(--muted);font-size:.9375rem;padding-top:.25rem}
+/* A page's heading is only for screen readers. */
+.page-header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .header-actions{display:flex;align-items:center;gap:.75rem;flex:none}
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.75rem}.section-head h2{font-size:1rem;font-weight:600}
 .shelf{margin-top:2rem}.page-header+.shelf{margin-top:0}
@@ -43,8 +43,8 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 /* Cards: flat tinted tiles with the name set in type; artwork fades in over the name once it loads. */
 .cards{display:flex;align-items:flex-start;gap:1rem;margin:0 -.375rem;padding:.375rem .375rem .75rem;overflow-x:auto;scrollbar-width:none}.cards::-webkit-scrollbar{display:none}
 .card{display:block;min-width:0;flex:0 0 13.625rem;padding:0;border-radius:14px}.card:focus{outline:0}.card:focus .art{box-shadow:0 0 0 3px #fff}
-.art{position:relative;display:flex;align-items:flex-end;height:7.625rem;padding:.875rem;border-radius:14px;background:var(--raised);overflow:hidden;transition:box-shadow .15s,filter .15s}.card:hover .art{filter:brightness(1.2)}
-.tone-0{background:#2f3d5c}.tone-1{background:#523c34}.tone-2{background:#2f4a3e}.tone-3{background:#53343f}.tone-4{background:#4a432f}.tone-5{background:#2c4650}
+.art{position:relative;display:flex;align-items:flex-end;height:7.625rem;padding:.875rem;border-radius:14px;background:#161616;overflow:hidden;transition:box-shadow .15s,filter .15s}.card:hover .art{filter:brightness(1.2)}
+.tone-0{background:#1b2230}.tone-1{background:#2a1f1a}.tone-2{background:#1d2620}.tone-3{background:#2a1c20}.tone-4{background:#262318}.tone-5{background:#1c2428}
 .art-name{display:-webkit-box;font-size:1.1875rem;font-weight:600;letter-spacing:-.01em;line-height:1.2;overflow:hidden;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:3;transition:opacity .3s}
 .art-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}.art-img.ready{opacity:1}.art-img.ready~.art-name{opacity:0}
 .channel .art.logo .art-img{top:18%;left:15%;width:70%;height:64%;object-fit:contain}
@@ -59,6 +59,13 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 .art .badges{position:absolute;z-index:1;top:.5rem;right:.5rem;margin:0}.art .badge{border-color:rgba(255,255,255,.3);background:rgba(0,0,0,.72);color:#fff}.art .badge.quality{border-color:#fff;background:#fff;color:#000}
 .named{display:flex;align-items:center;min-width:0}.named strong{min-width:0}.guide-channel .badges{margin-left:.375rem}.dialog h2 .badges{margin-left:.75rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));align-items:start;gap:1.5rem 1rem}.grid .card{width:100%}.grid.movies{grid-template-columns:repeat(auto-fill,minmax(10rem,1fr))}
+
+/* One show: poster, plot and actions above its seasons and episodes. */
+.shows-wait{padding:2rem 0;color:var(--muted);font-size:.9375rem}
+.show-head{display:flex;gap:2rem;margin-bottom:1.75rem}.show-poster{flex:none;width:11rem;height:16.5rem}.show-about{display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0}.show-about h1{font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}.show-about h1 .badges{margin-left:.75rem}
+.show-plot{display:-webkit-box;max-width:52rem;margin-top:.75rem;color:var(--muted);font-size:.9375rem;line-height:1.5;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3}.show-about .actions{margin-top:1.25rem}.show-about .button{max-width:100%}.show-about .button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.episodes .art-name{font-size:1.75rem;color:var(--muted)}.episodes.plain .art{height:3.25rem;align-items:center;padding:0 .875rem}.episodes.plain .art-name{font-size:1.25rem}.track .row-main{padding:.5rem 0}.track .row-main small{color:var(--muted)}
+.art-done{position:absolute;z-index:1;right:.5rem;bottom:.5rem;display:flex;align-items:center;justify-content:center;width:1.5rem;height:1.5rem;border-radius:50%;background:rgba(0,0,0,.72)}.art-done svg{width:.875rem;height:.875rem}
 
 /* Filters */
 .chips{display:flex;gap:.5rem;margin:0 -.375rem 1.25rem;padding:.375rem;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
@@ -81,10 +88,12 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 
 /* Live TV, the landing page: scores, pinned cards, then the guide, whose channel rows scroll on their own. On a TV the page
    is one screen, and .in-guide gives all of it to the guide. The focused programme is described above, times run across, and the now line wears the accent. --guide-pitch is one row with its gap; app.js reads it. */
-.page-home{display:flex;flex-direction:column;padding-bottom:1rem}.tv .page-home{height:100vh}.page-home>*{flex:none}.page-home .clock{display:none}
+.page-home{display:flex;flex-direction:column;padding-bottom:1rem}.tv .page-home{height:100vh}.page-home>*{flex:none}
 .guide{--guide-pitch:4rem;position:relative;display:flex;flex-direction:column}.page-home>.guide{height:calc(100vh - 12rem);min-height:18rem}.tv .page-home>.guide{flex:1 1 0;height:auto;min-height:12rem}
 .pins{margin-bottom:.75rem}.pins h2{margin-bottom:.125rem;color:var(--muted);font-size:.875rem;font-weight:500}.pins .scores-note{min-height:3.25rem}.pins .scores-note[hidden],.pins .cards[hidden],.pins h2[hidden]{display:none}.tv .pins{margin-bottom:0}.tv .pins h2{font-size:1rem}.tv .pins .cards{gap:1rem;margin:0 -.75rem;padding:.625rem .75rem .5rem}.tv .pins .card{flex-basis:13.5rem}.tv .pins .art{height:7.594rem}.tv .pins .card-info{padding-top:.625rem}.tv .pins .card:focus .art{transform:scale(1.04)}
-.tv .has-cards:not(.in-guide) .guide-detail,.in-guide .scores,.in-guide .pins{display:none}
+.tv .has-cards:not(.in-guide) .guide-detail,.page-home.in-guide .scores,.page-home.in-guide .pins{display:none}
+/* The card's caption already names the channel, and guide logos sit on a mid grey that both dark and white lettering stand out from. */
+.pins .art-logo{display:none}.guide-logo{padding:.1875rem;border-radius:5px;background:#777}.guide-logo .art-img{top:.1875rem;left:.1875rem;width:calc(100% - .375rem);height:calc(100% - .375rem)}
 .guide-head{display:grid;grid-template-columns:var(--guide-col) minmax(0,1fr);gap:var(--guide-gap);align-items:center;flex:none;min-height:3.25rem;padding:.25rem 0}
 .guide-head{position:relative}.guide-times{position:absolute;right:0;top:50%;display:flex;align-items:center;transform:translateY(-50%);background:var(--ground)}.guide-corner{min-width:0}.filter-button{justify-content:space-between;width:100%;min-height:2.5rem;padding:0 1rem;font-size:.875rem}.filter-button span{min-width:0;overflow:hidden;text-overflow:ellipsis}.header-actions .filter-button{width:auto;min-width:11rem;max-width:20rem}
 .timeline{display:flex;color:var(--muted);font-size:.8125rem}.timeline span{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:.125rem}
@@ -94,7 +103,7 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 .guide-name{flex:1;min-width:0;display:-webkit-box;overflow:hidden;line-height:1.2;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}.guide-logo{position:relative;flex:none;width:2.5rem;height:1.75rem;margin-right:.625rem}.guide-logo:empty{display:none}.guide-logo .art-img{object-fit:contain}
 .guide-pin{flex:none;margin-left:.5rem;line-height:0;color:var(--muted)}.guide-pin svg{width:1rem;height:1rem}
 .guide-events{position:relative;min-width:0;overflow:hidden}
-.programme{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:0 .75rem;border-radius:10px;background:var(--surface);overflow:hidden}.programme:hover{background:var(--raised)}.programme.now{background:var(--now)}.programme.blank{background:var(--blank)}
+.programme{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:0 .75rem;border-radius:10px;background:var(--surface);overflow:hidden}.programme:hover{background:var(--raised)}.programme.now{background:#262626}.programme.blank{background:#0c0c0c}
 .programme strong{display:block;max-width:100%;font-size:.875rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.programme small{display:block;margin-top:.1875rem;color:var(--faint);font-size:.75rem;white-space:nowrap}.programme.blank strong{color:var(--faint);font-weight:400}
 .programme small{max-width:100%;overflow:hidden;text-overflow:ellipsis}.programme.tiny>*,.programme.narrow small{display:none}.programme .earlier{position:absolute;top:50%;left:.25rem;width:.375rem;height:.375rem;margin-top:-.1875rem;border-left:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg)}.programme .earlier~*{padding-left:.375rem}
 /* The line runs behind the cells: a tick under the times and a mark between rows, never through a title. */
@@ -104,7 +113,7 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 .detail-side{display:flex;flex-direction:column;align-items:flex-end;flex:none;min-width:13rem;color:var(--muted);font-size:.875rem;text-align:right}.detail-side .progress{width:13rem;margin:.625rem 0 .5rem}.detail-keys{display:none}
 /* On the guide the scores are one low strip, so the channels keep the screen. */
 .page-home .scores{margin-bottom:.75rem}.page-home .scores-note{min-height:3.25rem}.page-home .games{gap:.5rem;padding-bottom:.375rem}
-.page-home .game{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;flex:0 0 14.5rem;padding:.375rem .875rem}.page-home .game-top{grid-column:2;grid-row:1/3;flex-direction:column;align-items:flex-end;justify-content:center;gap:.125rem;margin:0}.page-home .team{grid-column:1;min-height:1.625rem;gap:.5rem}.page-home .team-logo{width:1.125rem;height:1.125rem}.page-home .team-name{font-size:.875rem}.page-home .team-score{font-size:.9375rem}.page-home .game-tv{display:none}
+.page-home .game{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.75rem;flex:0 0 17rem;padding:.375rem .75rem;scroll-margin:0}.page-home .game-top{grid-column:2;grid-row:1/3;flex-direction:column;align-items:flex-end;justify-content:center;gap:.125rem;margin:0}.page-home .team{grid-column:1;min-height:1.625rem;gap:.5rem}.page-home .team-logo{width:1.125rem;height:1.125rem}.page-home .team-name{font-size:.875rem}.page-home .team-score{font-size:.9375rem}.page-home .game-tv{display:none}
 .page-home .scores{display:flex;align-items:center;gap:.75rem;min-width:0}.page-home .scores>.section-head{position:static;order:2;flex:none;width:auto;height:auto;margin:0;overflow:visible;clip:auto}.page-home .scores h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.page-home .games,.page-home .scores-note{flex:1 1 0;min-width:0}
 .page-home .scores-offer p{flex:0 1 19rem;margin:0;font-size:.8125rem;line-height:1.4}.page-home .scores-offer .chips{flex:1 1 0;flex-wrap:nowrap;min-width:0;margin:0;overflow-x:auto}
 /* Group list: one vertical column, which a remote moves through better than a long strip. */
@@ -163,6 +172,8 @@ html.video-plane #shell{visibility:hidden}
 #cast[hidden],#cast-note[hidden]{display:none}#cast.on{border-color:#fff;background:var(--raised)}
 #cast-note{position:absolute;z-index:1;top:38%;left:20%;right:20%;text-align:center;font-size:1.5rem;font-weight:600}#player.is-casting #player-status{top:46%;color:var(--muted);font-size:1rem}#player.is-casting #video,#player.is-casting #audio-tracks{display:none}
 .keyboard-hint{margin-top:.5rem;color:var(--faint);font-size:.8125rem}
+/* Over video the buttons are solid, so nothing shows through them. */
+.player-top .button,.player-top .round,.player-buttons .button,.player-buttons .round{background:var(--raised)}.player-top .button:hover,.player-top .round:hover,.player-buttons .button:hover,.player-buttons .round:hover{background:var(--nested)}
 /* Focus: outlined controls fill white, filled ones gain a ring, surfaces gain a ring and lift. Selection stays outlined, so
    what is focused never looks like what is selected. scroll-margin keeps a shelf's title and the next tile in view. */
 .button:not(.primary):focus,.chip:focus,.segmented button:focus,.round:not(#toggle-play):focus,.icon-button:focus,.link:focus{outline:0;border-color:#fff;background:#fff;color:#000;box-shadow:none}.chip:focus .count{color:#555}
@@ -178,24 +189,23 @@ html.video-plane #shell{visibility:hidden}
 /* Ten-foot screens: the same layout, scaled for distance, with room for TV overscan and no text below about 19 px. */
 @media(min-width:1700px){html{font-size:24px}:root{--sidebar:14.5rem;--gutter:2.75rem}#rail{padding:2.25rem 1rem 2rem 1.5rem}.page{padding-top:2.25rem;padding-bottom:4rem}
 .card-sub,.row-main small,.game-top,.game-tv,.programme small,.timeline,.footnotes,.keyboard-hint,.about,.setting-panel small,.dialog .hint,#player-meta,.live-bar,.seek-times{font-size:.8125rem}.badge{font-size:.75rem}}
-/* TV mode (html.tv): laid out like a living-room app. The menu is the current page's name in the top-left corner until
+/* TV mode (html.tv): laid out like a living-room app. The menu is hidden until
    focus moves onto it (Left from the first tile, or Back), then it opens over the dimmed page. Tiles are 16:9 at 384 px and
    posters 248 px at 1080p, the focused one lifted with a white ring, its row-mates dimmed. The player keeps its controls
    for the remote but drops the Back button (the remote has one) and sits on scrims. */
-.tv main{margin-left:0}.tv .page{padding:6rem 4rem 4rem}.tv .setting{padding:1.25rem 0}
-.tv main:before{content:"";position:fixed;z-index:11;top:0;right:0;left:0;height:6rem;background:var(--ground)}
-.tv .card,.tv .game,.tv .row,.tv .chip,.tv .button,.tv .segmented button,.tv .searchbox input,.tv .load-more{scroll-margin:8.5rem 3rem 3rem}
-.tv #rail{top:2rem;left:4rem;right:auto;bottom:auto;width:auto;height:auto;padding:0;border:0;background:none;overflow:visible;z-index:12;transition:opacity .15s}
-.tv #rail:not(.open):not(:hover)>*:not(.active){display:none}
-.tv #rail:not(.open):not(:hover) .nav-button.active{width:auto;min-height:2.667rem;padding:0 1.167rem 0 .833rem;gap:.583rem;border-radius:999px;background:#333;color:#fff;font-size:1.0833rem;font-weight:600}
-.tv #rail:not(.open):not(:hover) .nav-button.active:before{content:"";flex:none;width:.5rem;height:.5rem;margin:0 .25rem 0 .2rem;border-left:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;transform:rotate(45deg)}
+.tv main{margin-left:0}.tv .page{padding:2.25rem 4rem 4rem}.tv .setting{padding:1.25rem 0}
+.tv .card,.tv .game,.tv .row,.tv .chip,.tv .button,.tv .segmented button,.tv .searchbox input,.tv .load-more{scroll-margin:3.5rem 3rem 3rem}
+.tv #rail{top:2rem;left:0;right:auto;bottom:2rem;width:1.5rem;height:auto;padding:0;border:0;background:none;overflow:hidden;z-index:12}
+.tv #rail:not(.open):not(:hover)>*{opacity:0}.tv #rail:not(.open):not(:hover)>*:not(.active){display:none}
+/* The closed menu shows nothing on a TV: Left at the edge opens it. With a mouse, a faint mark shows where to point. */
+@media(hover:hover) and (pointer:fine){.tv #rail:not(.open):not(:hover):after{content:"";position:absolute;top:50%;left:.35rem;width:.2rem;height:3rem;margin-top:-1.5rem;border-radius:1rem;background:#555}}
 .tv #rail.open,.tv #rail:hover{left:2rem;bottom:2rem;width:17.5rem;padding:1.25rem .833rem;border-radius:1.5rem;background:#1c1c1c;box-shadow:0 1.25rem 3.333rem rgba(0,0,0,.8)}
 .tv #rail.open .nav-button,.tv #rail:hover .nav-button{min-height:3rem;padding:0 1rem;gap:.833rem;font-size:1.1667rem}.tv #rail .nav-button svg{width:1.333rem;height:1.333rem}
 .tv #rail .nav-button.active{background:#2e2e2e;color:#fff}.tv #rail .nav-button:focus{background:#fff;color:#000}
 .tv main{transition:opacity .2s}.tv.nav-open main{opacity:.35}
-/* On a TV the page's controls share the top line with the menu button. */
-.tv .page-header{position:absolute;z-index:12;top:2.03rem;right:4rem;height:2.6rem}.tv .page-header>:not(h1){margin-bottom:0}.tv .page-search .page-header{left:15rem}.tv .page-search .searchbox{flex:1;max-width:none}.tv .page-header .searchbox{height:2.6rem}.tv .guide-times{display:none}.tv .page-home .clock{display:block}
-.tv .page-home .games{gap:.5rem;margin-top:-.25rem;padding-top:.25rem;padding-bottom:.25rem}.detail-channel .badges:first-child{margin-left:0}.tv .page-home{padding:6.25rem 4rem 1.25rem}.tv .guide{--guide-pitch:3.75rem}.tv{--guide-col:14rem}.tv .guide-head{min-height:3rem}.tv .guide-channel{font-size:1rem}.tv .programme strong{font-size:1rem}.tv .timeline{color:var(--muted);font-size:.9167rem}.tv .programme small{font-size:.8333rem}.tv .guide-events,.tv .guide-channel{border-radius:.5rem}
+.tv .page-search .searchbox{flex:1;max-width:none}.tv .header-actions .searchbox{height:2.6rem}.tv .guide-times{display:none}
+/* Four whole games fit beside the Leagues link on a TV. */
+.tv .page-home .game{flex-basis:calc((100% - 1.5rem) / 4);column-gap:.5rem;padding:.375rem .625rem;scroll-margin:0}.tv .page-home .game-top{font-size:.75rem}.tv .page-home .game .team{gap:.375rem}.tv .page-home .games{gap:.5rem;margin-right:0;margin-left:0;padding-right:.25rem;padding-left:.25rem;margin-top:-.25rem;padding-top:.25rem;padding-bottom:.25rem}.detail-channel .badges:first-child{margin-left:0}.tv .page-home{padding:2.25rem 4rem 1.25rem}.tv .guide{--guide-pitch:3.75rem}.tv{--guide-col:14rem}.tv .guide-head{min-height:3rem}.tv .guide-channel{font-size:1rem}.tv .programme strong{font-size:1rem}.tv .timeline{color:var(--muted);font-size:.9167rem}.tv .programme small{font-size:.8333rem}.tv .guide-events,.tv .guide-channel{border-radius:.5rem}
 .tv .guide-detail{height:7.25rem;margin-bottom:.75rem}.tv .guide-detail h2{font-size:1.8333rem;font-weight:700}.tv .detail-channel,.tv .detail-side{font-size:1rem}.tv .detail-text{font-size:.9583rem}
 .tv .detail-keys{display:block;margin-top:auto;padding-bottom:.25rem;font-size:.875rem;color:var(--muted)}.tv .detail-keys b{display:inline-block;min-width:1.5rem;margin:0 .25rem 0 .75rem;padding:.1rem .4rem;border:1px solid var(--control);border-radius:.3rem;color:#fff;font-size:.75rem;font-weight:600;text-align:center}
 
@@ -203,6 +213,7 @@ html.video-plane #shell{visibility:hidden}
 .tv .cards{gap:1.667rem;margin:0 -1.25rem;padding:1.25rem 1.25rem 1rem}.tv .card{flex-basis:16rem;border-radius:.667rem}.tv .art{height:9rem;border-radius:.667rem}.tv .art-name{font-size:1.333rem}
 .tv .card.movie{flex-basis:10.333rem}.tv .movie .art{height:15.5rem}
 .tv .grid{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:2.333rem 1.667rem;padding-top:.75rem}.tv .grid.movies{grid-template-columns:repeat(auto-fill,minmax(10.333rem,1fr))}
+.tv .show-head{gap:2.333rem;margin-bottom:1.25rem}.tv .show-poster{width:9.5rem;height:14.25rem}.tv .show-about h1{font-size:2.333rem}.tv .show-plot{max-width:46rem;font-size:1rem}.tv .shows-wait{font-size:1.0833rem}.tv .show-head .button{scroll-margin:20rem 3rem 3rem}.tv .seasons{margin-bottom:.25rem}.tv .episodes.plain{gap:1.5rem 1.667rem}.tv .episodes.plain .art{height:3.5rem}.tv .sort-dialog.versions{width:34rem}
 .tv .art{transition:transform .15s,filter .15s,opacity .15s}.tv .card:focus .art{transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 1.25rem 2.5rem rgba(0,0,0,.7)}.tv .cards:focus-within .card:not(:focus) .art,.tv .grid:focus-within .card:not(:focus) .art{opacity:.8}
 .tv .card-info{padding:.833rem 0 0}.tv .footnotes,.tv .keyboard-hint,.tv .card-sub{color:var(--muted)}.tv .card-title{font-size:1.0833rem;font-weight:600}.tv .card-sub{font-size:.9167rem}.tv .card:focus .card-sub{color:var(--muted)}
 .tv .chip,.tv .segmented button{min-height:2.333rem;padding:0 1.167rem;font-size:1rem}.tv .chips{margin-bottom:1rem}
@@ -210,7 +221,7 @@ html.video-plane #shell{visibility:hidden}
 .tv #player-ui:before{height:13rem;background:linear-gradient(rgba(0,0,0,.88) 35%,rgba(0,0,0,0))}.tv #player-ui:after{height:22rem;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.92) 55%)}
 .tv #player-meta,.tv #live-info small,.tv #player-aside,.tv .seek-times span+span,.tv .live-bar{color:#e2e2e2}.tv .player-top,.tv .player-bottom{text-shadow:0 1px .5rem rgba(0,0,0,.6)}
 .tv .player-bottom{left:4rem;right:4rem;bottom:3rem}.tv .seek-track{height:.333rem}.tv #seekbar:focus .seek-track{height:.5rem}
-.tv .round:not(#toggle-play),.tv .player-buttons .button{border-color:transparent;background:rgba(255,255,255,.16)}.tv .round:not(#toggle-play):focus,.tv .player-buttons .button:focus{background:#fff;color:#000}
+.tv .round:not(#toggle-play),.tv .player-buttons .button{border-color:var(--control);background:var(--raised)}.tv .round:not(#toggle-play):focus,.tv .player-buttons .button:focus{background:#fff;color:#000}
 /* Narrow screens: the sidebar folds into a top bar and a five-tab bottom bar. */
 @media(max-width:900px){
 :root{--gutter:1.25rem;--guide-col:7rem}main{margin-left:0;padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
@@ -219,7 +230,7 @@ html.video-plane #shell{visibility:hidden}
 #rail{top:auto;right:0;bottom:0;left:0;width:100%;height:auto;flex-direction:row;padding:.375rem .25rem calc(.375rem + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:#0c0c0c;overflow:visible}
 #rail .brand,#rail .nav-spacer,#rail .nav-utility{display:none}
 .nav-button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:.25rem;min-height:3.5rem;margin:0;padding:0;border-radius:12px;font-size:.6875rem;color:var(--faint)}.nav-button svg{width:1.375rem;height:1.375rem}.nav-button.active{background:none;color:#fff;font-weight:500}.nav-button span{white-space:nowrap}
-.page{padding-top:1.25rem}.page-header{flex-wrap:wrap}.page-header .clock{display:none}
+.page{padding-top:1.25rem}.page-header{flex-wrap:wrap}
 .actions .button{flex:1 1 auto}
 .card{flex-basis:11.5rem}.game{flex-basis:13.5rem}.art{height:6.5rem}.card.movie{flex-basis:8.75rem}.movie .art{height:13rem}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem .75rem}.grid.movies{grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr))}.art-name{font-size:1rem}
 .rows,.rows.four{grid-template-columns:minmax(0,1fr)}.rows.four{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
@@ -237,50 +248,15 @@ html.video-plane #shell{visibility:hidden}
 .tv #topbar{display:none}.tv main{padding-bottom:0}
 .tv #rail{flex-direction:column;border-top:0}.tv #rail .nav-button{flex:none;flex-direction:row;justify-content:flex-start;width:100%;border-radius:999px}.tv #rail .nav-button span{white-space:nowrap}
 .tv #rail.open .brand,.tv #rail:hover .brand{display:block}.tv #rail.open .brand,.tv #rail:hover .brand{display:flex}.tv #rail.open .nav-spacer,.tv #rail:hover .nav-spacer{display:block}
-.tv #rail.open .nav-utility,.tv #rail:hover .nav-utility{display:flex}.tv #rail.open,.tv #rail:hover{overflow-y:auto}.tv #rail:not(.open):not(:hover) .nav-button.active{width:auto}
+.tv #rail.open .nav-utility,.tv #rail:hover .nav-utility{display:flex}.tv #rail.open,.tv #rail:hover{overflow-y:auto}
 @media(max-width:600px){:root{--guide-col:6rem}.guide-now{display:none}.page-header .segmented{flex:1}.segmented button{flex:1;text-align:center}.timeline{font-size:.75rem}}
+@media(max-width:600px){.show-head{gap:1rem}.show-poster{width:7rem;height:10.5rem}.show-about{justify-content:flex-start}.show-about h1{font-size:1.375rem}.show-plot{font-size:.8125rem;-webkit-line-clamp:4}}
 /* Samsung 2021 Chromium: preserve spacing when flex gap is unavailable. */
 .no-flex-gap .brand>*+*,.no-flex-gap .nav-button>*+*,.no-flex-gap .button>*+*,.no-flex-gap .chip>*+*,.no-flex-gap .searchbox>*+*{margin-left:.625rem}.no-flex-gap .live-mark:before{margin-right:.5rem}
 .no-flex-gap .actions>*+*,.no-flex-gap .player-buttons>*+*,.no-flex-gap .header-actions>*+*,.no-flex-gap .player-top>*+*{margin-left:.75rem}.no-flex-gap .cards>*+*{margin-left:1rem}.no-flex-gap .chips>*+*,.no-flex-gap .segmented>*+*{margin-left:.5rem}
 .no-flex-gap .row>*+*,.no-flex-gap .setting-panel>*+*,.no-flex-gap .live-top>*+*,.no-flex-gap .section-head>*+*,.no-flex-gap .page-header>*+*,.no-flex-gap .row-top>*+*{margin-left:1rem}.no-flex-gap .live-bar>*+*{margin-left:.875rem}
+.no-flex-gap .show-head>*+*{margin-left:2rem}
 .no-flex-gap .team>*+*{margin-left:.625rem}.no-flex-gap .game-top>*+*{margin-left:.75rem}.no-flex-gap .game-status.live:before{margin-right:.375rem}.no-flex-gap .league-chips>*{margin-bottom:.5rem}
 .no-flex-gap .page-home .team>*+*{margin-left:.5rem}.no-flex-gap .page-home .games>*+*{margin-left:.5rem}.no-flex-gap .guide-detail>*+*{margin-left:2rem}.no-flex-gap .page-home .game-top>*+*{margin:.125rem 0 0}
-
-/* Glass: every button, and every layer that floats over something, is a translucent sheet with a lit upper edge. The
-   colours above still apply where this block says nothing. Only layers with something behind them blur (dialogs, the
-   open TV menu, the phone bars, notices, player buttons); a button on the page itself has nothing to blur, so it costs
-   nothing to draw. Guide cells stay opaque because the now line passes behind them. Focus is still the one solid white
-   control on screen, which is why a primary button is only brighter glass until it is focused. */
-:root{--pane:rgba(38,44,58,.96);--pane-line:rgba(255,255,255,.16);--pane-lit:rgba(255,255,255,.3);--sheen:linear-gradient(rgba(255,255,255,.15),rgba(255,255,255,.06));--sheen-strong:linear-gradient(rgba(255,255,255,.36),rgba(255,255,255,.22));--sheen-faint:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.05))}
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--pane:rgba(38,44,58,.62)}}
-.button,.chip,.round,.tv .round:not(#toggle-play),.tv .player-buttons .button{border-color:var(--pane-line);background:var(--sheen);box-shadow:inset 0 1px 0 var(--pane-lit)}
-.button:hover,.chip:hover,.round:hover{background:linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.13))}
-.button.primary,#toggle-play{border-color:rgba(255,255,255,.4);background:var(--sheen-strong);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}.button.primary:hover,#toggle-play:hover{background:linear-gradient(rgba(255,255,255,.48),rgba(255,255,255,.32))}
-.button.danger{border-color:rgba(255,110,135,.4);background:linear-gradient(rgba(229,86,111,.28),rgba(229,86,111,.14))}.button.danger:hover{background:linear-gradient(rgba(229,86,111,.42),rgba(229,86,111,.26))}
-.chip.selected,.segmented button.selected,#cast.on{border-color:rgba(255,255,255,.75);background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.16))}.chip.selected .count{color:#ddd}
-.segmented,.searchbox,.setting-panel,.empty,.scores-note,.game{background:var(--sheen-faint);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.14)}.game:hover{background:var(--sheen)}.searchbox:focus-within{box-shadow:0 0 0 2px #fff}
-.nav-button.active,.tv #rail .nav-button.active,.tv #rail:not(.open):not(:hover) .nav-button.active{background:var(--sheen);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 var(--pane-lit)}
-/* Floating layers */
-.dialog,#toast,.tv #rail.open,.tv #rail:hover{border:1px solid var(--pane-line);background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,0) 40%),var(--pane);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 var(--pane-lit),0 1.25rem 3.5rem rgba(0,0,0,.55)}
-#modal{background:rgba(0,0,0,.42)}#toast{color:#fff}.tv.nav-open main{opacity:.55}
-.dialog p,.dialog .hint,.dialog .row-main small,.dialog .count{color:#cfcfcf}.dialog .error{color:#ffa3b0}.dialog .row{border-bottom-color:rgba(255,255,255,.1)}.tv #rail.open .nav-button:not(.active):not(:focus),.tv #rail:hover .nav-button:not(.active):not(:focus){color:#dcdcdc}
-.dialog input:not([type=checkbox]),.dialog textarea{border-color:rgba(255,255,255,.22);background:rgba(0,0,0,.38)}.dialog input::placeholder,.dialog textarea::placeholder{color:#bbb}
-.track{background:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}.track:hover,.game-channels .row:hover{background:rgba(255,255,255,.16)}
-#scrub-bubble{border:1px solid var(--pane-line);background:var(--pane);color:#fff}#scrub-bubble small{color:#ddd}
-/* Player buttons sit on moving pictures, so they carry a dark tint that keeps white icons readable over a bright scene. */
-#player .button,#player .round:not(#toggle-play){background:var(--sheen),rgba(24,24,28,.42)}#player .button:hover,#player .round:not(#toggle-play):hover{background:var(--sheen-strong),rgba(24,24,28,.42)}
-#player .button,#player .round,#scrub-bubble{-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
-#player-ui:before{background:linear-gradient(rgba(0,0,0,.72) 30%,rgba(0,0,0,0))}#player-ui:after{background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.8) 50%)}
-@media(max-width:900px){html:not(.tv) #topbar,html:not(.tv) #rail{border-color:rgba(255,255,255,.1);background:rgba(24,28,38,.66);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}html:not(.tv) .nav-button.active{background:none;box-shadow:none}html:not(.tv) #rail .nav-button:not(.active):not(:focus){color:#c4c4c4}}
-/* Samsung draws video on a plane the page cannot read, so there is nothing to blur over it: a denser tint takes over. */
-html.video-plane{--pane:rgba(30,34,44,.92)}html.video-plane .dialog,html.video-plane #toast,html.video-plane #player .button,html.video-plane #player .round,html.video-plane #scrub-bubble{-webkit-backdrop-filter:none;backdrop-filter:none}html.video-plane #player .button,html.video-plane #player .round:not(#toggle-play){background:var(--sheen),rgba(24,24,28,.62)}
-@media(prefers-reduced-transparency:reduce){:root{--pane:#262c3a}html:not(.tv) #topbar,html:not(.tv) #rail{background:var(--ground)}}
-/* Focus, restated last so no glass rule can soften it. */
-.button:focus,.chip:focus,.segmented button:focus,.track:focus,.icon-button:focus,.nav-button:focus,.tv #rail .nav-button:focus,.tv #rail:not(.open):not(:hover) .nav-button.active:focus,html:not(.tv) .nav-button:focus,#player .button:focus,#player .round:not(#toggle-play):focus,#player #toggle-play:focus,.voice-button:focus{outline:0;border-color:#fff;background:#fff;color:#000;box-shadow:0 0 0 3px rgba(255,255,255,.28),0 .25rem 1.5rem rgba(255,255,255,.22)}
-.button.primary:focus,#toggle-play:focus{outline:0;background:#fff;color:#000}.chip:focus .count,.track:focus .count,.track:focus small{color:#555}.group-list .track:focus{box-shadow:none}
-.row:focus{background:rgba(255,255,255,.18)}.game:focus{background:var(--sheen);box-shadow:0 0 0 3px #fff}
-.voice-button.listening{border-color:var(--accent);background:var(--accent);color:#000}
 /* Menus of short actions are only as wide as those need; dialogs with sentences or fields keep the full width. */
-.dialog.stacked,.dialog.sort-dialog:not(.versions){width:20rem}.dialog.stacked{padding:1.5rem}.dialog.stacked .actions{margin-top:1.25rem}.dialog.stacked .button{min-height:2.75rem;font-size:.9375rem}.dialog.stacked h2{font-size:1.25rem;overflow-wrap:anywhere}
-/* The ground's gradient is one still layer, flat behind the top line so the TV's top mask matches it. */
-body{background:none}#shell:before{content:"";position:fixed;z-index:-1;top:0;right:0;bottom:0;left:0;background:linear-gradient(var(--ground) 8rem,var(--ground-low));pointer-events:none}@media(min-width:901px){html:not(.tv) #rail{background:transparent}}
+.dialog.stacked,.dialog.sort-dialog:not(.versions){width:20rem}.dialog.stacked{padding:1.5rem}.dialog.stacked .actions{gap:.875rem;margin-top:1.25rem}.dialog.stacked .button{min-height:2.75rem;font-size:.9375rem}.dialog.stacked h2{font-size:1.25rem;overflow-wrap:anywhere}
