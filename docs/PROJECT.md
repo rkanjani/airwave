@@ -172,6 +172,7 @@ CI runs on GitHub Actions. There is no analytics, cloud-sync or Airwave account 
   Stored items, IDs, search and favorites still use playlist names; native and Cast playback
   receive the displayed title through the adapters' `title` option (`tests/core.test.cjs`).
 - Sports scores (`airwave.sportsLeagues`, an array of league IDs, empty by default; Reset clears it).
+  While it is empty, Home offers the leagues itself; Hide sets `airwave.scoresOffer` to false.
   For each followed league Home fetches the public scoreboard while it is open, at most once a minute
   (every 30 s while a game is live), through `AirwavePlatform.fetchText` (4 MB cap), and redraws only
   the strip. `AirwaveSports.parseScoreboard` keeps teams, scores, status, start time and broadcaster
@@ -182,8 +183,11 @@ CI runs on GitHub Actions. There is no analytics, cloud-sync or Airwave account 
   side plus its league (a name pairing it with another opponent is a different game; college nicknames
   never count alone), then the broadcaster's channel through common abbreviations (FS1, NFL Net) and
   its local stations (sister channels such as FOX News and services ending in "+" never match).
-  Matching always uses tidied names, whatever the display setting. With no match the dialog says what
-  was searched (`tests/sports.test.cjs`). Matching is heuristic and has only been exercised with synthetic playlists.
+  Names dated away from the game, marked ENDED
+  or labelled for another league are ignored, as are divider headings and repeated name and group pairs.
+  Schools must be named in full, and local stations favour the teams' cities. Matching always uses tidied names, whatever the display setting. With no match the dialog says what
+  was searched (`tests/sports.test.cjs`). Matching is heuristic. Channels named per game match only while the library is current: a saved
+  playlist keeps old event names.
 - Bridge request IDs correlate responses; playback tokens reject stale events. Default
   native timeout is 30 seconds, document picking 5 minutes (`tests/platform.test.cjs`).
 - Casting a relay item mints one cast token through the cookie-guarded `POST /api/cast`

@@ -30,7 +30,7 @@ main{margin-left:var(--sidebar);min-height:100vh;min-width:0}
 .footnotes{margin-top:2.5rem;color:var(--faint);font-size:.8125rem;line-height:1.7}
 
 /* Scores: one flat tile per followed game, live games first; the accent dot marks a game in progress. */
-.scores{margin-bottom:1.75rem}.scores .section-head{margin-bottom:.375rem}.scores-note{display:flex;align-items:center;min-height:4.5rem;padding:0 1.25rem;border-radius:14px;background:var(--surface);color:var(--muted);font-size:.875rem}
+.scores{margin-bottom:1.75rem}.scores .section-head{margin-bottom:.375rem}.scores-offer p{margin-bottom:.75rem;color:var(--muted);font-size:.9375rem}.tv .scores-offer p{font-size:1rem}.scores-note{display:flex;align-items:center;min-height:4.5rem;padding:0 1.25rem;border-radius:14px;background:var(--surface);color:var(--muted);font-size:.875rem}
 .game{display:flex;flex-direction:column;flex:0 0 15rem;padding:.875rem 1rem .75rem;border-radius:14px;background:var(--surface)}.game:hover{background:var(--raised)}.game:focus{outline:0;box-shadow:0 0 0 3px #fff}
 .game-top{display:flex;justify-content:space-between;gap:.75rem;margin-bottom:.375rem;color:var(--faint);font-size:.75rem}.game-league{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.game-status{flex:none;color:var(--muted)}
 .game-status.live{display:inline-flex;align-items:center;gap:.375rem;color:#fff;font-weight:500}.game-status.live:before{content:"";width:.4375rem;height:.4375rem;border-radius:50%;background:var(--accent)}
