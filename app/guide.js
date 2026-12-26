@@ -89,7 +89,7 @@
   Listings.prototype.entry=function(kind,block){
     var head=block.slice(0,block.indexOf('>')+1);if(kind==='channel'){var id=attribute(head,'id'),names=[];block.replace(/<display-name(?:\s[^>]*)?>([\s\S]*?)<\/display-name>/g,function(all,n){n=plain(n);if(n&&!/^[\d.\s-]+$/.test(n))names.push(n);return all;});if(id)this.names[id]=names.slice(0,8);return;}
     if(this.count>=this.max)return;var channel=attribute(head,'channel'),start=this.time(attribute(head,'start')),end=this.time(attribute(head,'stop'));if(!channel||!(end>start)||end<=this.from||start>=this.to)return;
-    var about=inside(block,'desc');if(/^No description available/i.test(about))about='';this.count++;(this.programs[channel]=this.programs[channel]||[]).push({start:start,end:end,title:inside(block,'title').slice(0,300)||'Untitled',description:about.slice(0,600),icon:''});
+    var about=inside(block,'desc');if(/^No description available/i.test(about))about='';var picture=/<icon\s[^>]*>/.exec(block),shot=picture?attribute(picture[0],'src'):'';this.count++;(this.programs[channel]=this.programs[channel]||[]).push({start:start,end:end,title:inside(block,'title').slice(0,300)||'Untitled',description:about.slice(0,600),icon:/^https?:\/\//i.test(shot)?shot:''});
   };
   Listings.prototype.finish=function(){var p=this.programs;Object.keys(p).forEach(function(k){p[k].sort(function(a,b){return a.start-b.start;});});if(!this.count)throw new Error('This guide has no programmes for today.');return {source:this.source,names:this.names,programs:p};};
   // Playlists and guides write one channel many ways: "US| ESPN NEWS ᴴᴰ", "ESPNEWS". A strict key drops quality and country;

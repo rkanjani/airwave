@@ -38,6 +38,12 @@
   // or dictated ("espn two", "news uk") keep their results between words.
   function matchesQuery(text,query){var q=(query||'').trim().toLocaleLowerCase();if(!q)return true;if(String(text).toLocaleLowerCase().indexOf(q)>=0)return true;var want=spokenWords(q),have=spokenWords(text);return want.length>0&&want.every(function(w){return have.some(function(h){return h.indexOf(w)===0;});});}
   function filter(items,query,group,kind){return items.filter(function(x){return (!kind||x.kind===kind)&&(!group||group==='All'||x.group===group)&&matchesQuery(x.name+' '+x.group,query);});}
+  // Movies in the viewer's order: by name without a service code or leading article, or by the release year in the item or
+  // its name, with undated films last. The empty order keeps the playlist's.
+  function sortMovies(items,by){if(by!=='az'&&by!=='new'&&by!=='old')return items;var now=new Date().getFullYear()+2;
+    function name(x){return String(x.name||'').toLowerCase().replace(/^[a-z]{2}( - |[|:]\s*)/,'').replace(/^[^a-z0-9\u00c0-\uffff]+/,'').replace(/^(the|an?) (?=\S)/,'');}
+    function year(x){var y=Number(x.year);if(!y){var m=String(x.name||'').match(/[([](19\d\d|20\d\d)[)\]]|[- ](19\d\d|20\d\d)\s*$/);y=m?Number(m[1]||m[2]):0;}return y>=1880&&y<=now?y:0;}
+    return items.map(function(x,i){return {x:x,i:i,k:by==='az'?name(x):year(x)};}).sort(function(a,b){if(a.k===b.k)return a.i-b.i;if(by==='az')return a.k<b.k?-1:1;if(!a.k||!b.k)return a.k?-1:1;return by==='new'?b.k-a.k:a.k-b.k;}).map(function(o){return o.x;});}
   // Playlist names carry provider decoration: region prefixes, divider runs, styled Unicode letters and quality tags.
   // Tidying returns the readable name, the quality and stream tags it removed for badges, and the feed notes (RAW, frame
   // rate) it dropped without a badge.
@@ -104,5 +110,5 @@
       if(s>score){score=s;best=x;}});});
     return best;
   }
-  return {httpUrl:httpUrl,hash:hash,matchSpoken:matchSpoken,matchesQuery:matchesQuery,parseM3U:parseM3U,xmlTime:xmlTime,parseXMLTV:parseXMLTV,currentProgram:currentProgram,progress:progress,filter:filter,tidyName:tidyName,tidyGroups:tidyGroups,clock:clock};
+  return {httpUrl:httpUrl,hash:hash,matchSpoken:matchSpoken,matchesQuery:matchesQuery,parseM3U:parseM3U,xmlTime:xmlTime,parseXMLTV:parseXMLTV,currentProgram:currentProgram,progress:progress,sortMovies:sortMovies,filter:filter,tidyName:tidyName,tidyGroups:tidyGroups,clock:clock};
 });

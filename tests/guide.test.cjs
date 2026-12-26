@@ -66,14 +66,14 @@ test('playlist headings are left out of the guide, real channels are not',()=>{
 });
 const xml=`<?xml version="1.0"?><tv source-info-name="Example &amp; Co"><channel id="espn.us"><display-name>206 ESPN</display-name><display-name>ESPN</display-name></channel>
 <channel id="hist"><display-name>History HD</display-name></channel><channel id="ca"><display-name>CA - Orbit</display-name></channel>
-<programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="espn.us"><title lang="en">Cats &amp; Dogs</title><desc>Two &lt;pets&gt;</desc></programme>
-<programme start="20261226020000 +0000" stop="20261226030000 +0000" channel="espn.us"><title>Next</title></programme>
+<programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="espn.us"><title lang="en">Cats &amp; Dogs</title><desc>Two &lt;pets&gt;</desc><icon src="https://img.example/a.jpg?w=1&amp;h=2" /></programme>
+<programme start="20261226020000 +0000" stop="20261226030000 +0000" channel="espn.us"><title>Next</title><icon src="javascript:alert(1)"/></programme>
 <programme start="20250101000000 +0000" stop="20250101010000 +0000" channel="hist"><title>Too old</title></programme></tv>`;
 const listings=size=>{const at=Date.UTC(2026,11,26,1,30),r=new G.Listings({time:C.xmlTime,from:at-H,to:at+24*H});for(let i=0;i<xml.length;i+=size)r.feed(xml.slice(i,i+size));return r.finish();};
 test('a guide file reads the same however it is split, keeping only current programmes',()=>{
   const whole=listings(1e6);assert.equal(whole.source,'Example & Co');assert.deepEqual(Object.keys(whole.programs),['espn.us']);
   assert.deepEqual(whole.programs['espn.us'].map(p=>[p.title,p.start]),[['Cats & Dogs',Date.UTC(2026,11,26,1)],['Next',Date.UTC(2026,11,26,2)]]);
-  for(const size of [1,7,64])assert.deepEqual(listings(size),whole);
+  assert.deepEqual(whole.programs['espn.us'].map(p=>p.icon),['https://img.example/a.jpg?w=1&h=2','']);for(const size of [1,7,64])assert.deepEqual(listings(size),whole);
 });
 test('guide channels match playlist names without crossing countries',()=>{
   const names={espn:['206 ESPN','ESPN'],news:['ESPNEWS'],hist:['History HD'],hist2:['History'],ca:['CA - Orbit'],west:['TBS HD (Pacific)']},m=G.matcher(names,C.tidyName,'US');
