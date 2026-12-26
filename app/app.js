@@ -48,7 +48,7 @@ function named(x){return '<span class="named"><strong>'+esc(title(x))+'</strong>
 function groupsOf(items){var seen=new Set();items.forEach(function(x){if(x.group)seen.add(x.group);});return Array.from(seen);}
 function bar(pct){return '<span class="progress"><span style="width:'+Math.max(0,Math.min(100,pct))+'%"></span></span>';}
 function btn(label,action,cls,extra){return '<button class="'+(cls||'')+'" data-action="'+action+'" '+(extra||'')+'>'+label+'</button>';}
-function nav(){var links=[['home','Live TV','live'],['search','Search','search'],['movies','Movies','film'],['favorites','Favorites','heart']];
+function nav(){var links=[['search','Search','search'],['home','Live TV','live'],['movies','Movies','film'],['favorites','Favorites','heart']];
 function link(id,label,ic,cls){var on=page===id;return btn(icon(ic)+'<span>'+label+'</span>','page','nav-button'+(cls||'')+(on?' active':''),'data-page="'+id+'"'+(on?' aria-current="page"':''));}
 $('rail').innerHTML='<div class="brand">'+mark+'<span>Airwave</span></div>'+links.map(function(n){return link(n[0],n[1],n[2]);}).join('')+'<div class="nav-spacer"></div>'+btn(icon('plus')+'<span>Add playlist</span>','import','nav-button nav-utility')+link('settings','Settings','settings',' nav-utility');
 $('topbar').innerHTML='<div class="brand">'+mark+'<span>Airwave</span></div>'+btn(icon('plus'),'import','icon-button','aria-label="Add playlist"')+btn(icon('settings'),'page','icon-button'+(page==='settings'?' active':''),'data-page="settings" aria-label="Settings"'+(page==='settings'?' aria-current="page"':''));}
