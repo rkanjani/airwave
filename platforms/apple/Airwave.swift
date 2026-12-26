@@ -1469,6 +1469,13 @@ struct OverlayButton: View {
     }
 }
 
+struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.scaleEffect(configuration.isPressed ? 0.9 : 1).animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+    }
+}
+#endif
+
 // The surface behind controls that float over video: Liquid Glass where the system has it, frosted material before that.
 // The dark tint keeps white symbols readable over a bright scene.
 extension View {
@@ -1487,10 +1494,3 @@ extension View {
             .environment(\.colorScheme, .dark)
     }
 }
-
-struct PressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.scaleEffect(configuration.isPressed ? 0.9 : 1).animation(.easeOut(duration: 0.1), value: configuration.isPressed)
-    }
-}
-#endif
