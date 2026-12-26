@@ -1,5 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const G=require('../app/guide.js');
+const C=require('../app/core.js');
 const M=60000,H=60*M,base=Date.UTC(2026,0,1,20);
 const p=(from,to,title='P')=>({start:base+from*M,end:base+to*M,title,description:''});
 const view=(from=0,span=120)=>({from:base+from*M,span:span*M,base});
@@ -57,4 +58,25 @@ test('repeated failures stop asking for five minutes, and a reset drops late ans
   let t=0,calls=0;const got=[];const s=new G.Schedules({width:1,now:()=>t,done:(x,f)=>got.push(f),load:()=>{calls++;return Promise.reject(new Error('offline'));}});
   const many=[...Array(9)].map((_,i)=>({id:'x'+i}));s.want(many);for(let i=0;i<12;i++)await flush();assert.equal(calls,4);assert.deepEqual(got,[null,null,null,null]);
   s.want(many);assert.equal(calls,4);t=6*M;s.want(many);assert.equal(calls,5);s.reset();await flush();assert.equal(got.length,4);
+});
+test('playlist headings are left out of the guide, real channels are not',()=>{
+  for(const name of ['##### NEWS #####','## SLING ᴿᴬᵂ ##','  ### 24/7 ###  '])assert.ok(G.heading(name),name);
+  for(const name of ['News #1','# 1 Hits','#####','C## Live',''])assert.ok(!G.heading(name),name);
+  assert.deepEqual(G.order([{id:'a',name:'## NEWS ##',kind:'live'},{id:'b',name:'News One',kind:'live'}],[],'All').rows.map(x=>x.id),['b']);
+});
+const xml=`<?xml version="1.0"?><tv source-info-name="Example &amp; Co"><channel id="espn.us"><display-name>206 ESPN</display-name><display-name>ESPN</display-name></channel>
+<channel id="hist"><display-name>History HD</display-name></channel><channel id="ca"><display-name>CA - Orbit</display-name></channel>
+<programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="espn.us"><title lang="en">Cats &amp; Dogs</title><desc>Two &lt;pets&gt;</desc></programme>
+<programme start="20261226020000 +0000" stop="20261226030000 +0000" channel="espn.us"><title>Next</title></programme>
+<programme start="20250101000000 +0000" stop="20250101010000 +0000" channel="hist"><title>Too old</title></programme></tv>`;
+const listings=size=>{const at=Date.UTC(2026,11,26,1,30),r=new G.Listings({time:C.xmlTime,from:at-H,to:at+24*H});for(let i=0;i<xml.length;i+=size)r.feed(xml.slice(i,i+size));return r.finish();};
+test('a guide file reads the same however it is split, keeping only current programmes',()=>{
+  const whole=listings(1e6);assert.equal(whole.source,'Example & Co');assert.deepEqual(Object.keys(whole.programs),['espn.us']);
+  assert.deepEqual(whole.programs['espn.us'].map(p=>[p.title,p.start]),[['Cats & Dogs',Date.UTC(2026,11,26,1)],['Next',Date.UTC(2026,11,26,2)]]);
+  for(const size of [1,7,64])assert.deepEqual(listings(size),whole);
+});
+test('guide channels match playlist names without crossing countries',()=>{
+  const names={espn:['206 ESPN','ESPN'],news:['ESPNEWS'],hist:['History HD'],hist2:['History'],ca:['CA - Orbit'],west:['TBS HD (Pacific)']},m=G.matcher(names,C.tidyName,'US');
+  assert.equal(m('US| ESPN ᴴᴰ','US| SPORTS'),'espn');assert.equal(m('US: ESPN NEWS HD','US'),'news');assert.ok(/^hist/.test(m('US| HISTORY CHANNEL','US')));
+  assert.equal(m('TBS WEST','US'),'west');assert.ok(!m('UK: ESPN','UK'));assert.ok(!m('US| ORBIT','US'));assert.ok(!m('US| ESPN 2','US'));
 });

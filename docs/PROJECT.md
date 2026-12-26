@@ -150,7 +150,8 @@ CI runs on GitHub Actions. There is no analytics, cloud-sync or Airwave account 
   place) and then the menu. Back returns to now and the first row, then the menu. Channel up/down page the list.
 - Schedules load per visible channel from `player_api.php?action=get_short_epg` on the stream's own host when the link has
   the `/live/<user>/<pass>/<id>` shape (`AirwaveGuide.Schedules`), through the relay's `/api/schedule/` for relay items.
-  Browsers without the relay need the provider to allow CORS. An imported XMLTV file wins. Nothing is stored.
+  Browsers without the relay need the provider to allow CORS. An XMLTV link or pasted file wins. A saved guide link (`airwave.guideUrl`, opt-out checkbox in the dialog) is read at most every 12 hours by `AirwavePlatform.readGuide` as a stream (plain or .gz), parsed by `AirwaveGuide.Listings`, matched by `matcher` (channel ID, then name, never across countries) and cached in the `airwave-guide` IndexedDB. Never ship a guide link or listings: the viewer supplies the link, and its source is credited in Settings.
+  Provider schedules and pasted guides are not stored.
 - Tiles load artwork only near the viewport, six at a time, and show the name on a
   flat tint until an image arrives or when it fails. XMLTV `<icon>` on the current
   programme replaces a live tile's image, with the channel logo on a plate; those icon
@@ -162,8 +163,8 @@ CI runs on GitHub Actions. There is no analytics, cloud-sync or Airwave account 
   underlying catalog is AES-GCM encrypted in Application Support/Airwave; the key is
   stored in Keychain. This storage is separate from the browser view's preferences.
 - Plain M3U import is limited to 5 MB/10,000 entries. Its optional remembered library
-  uses local-storage version 1 and is unencrypted. XMLTV imports are limited to 10 MB
-  and kept only for the session. Favorites/history are separate local-storage keys.
+  uses local-storage version 1 and is unencrypted. Pasted XMLTV is limited to 10 MB
+  and kept only for the session; a guide link may unpack to 150 MB and only current programmes are kept. Favorites/history are separate local-storage keys.
 - Tidy names (`airwave.tidyNames`, on unless stored `false`; Reset clears it) changes only
   what is displayed. `AirwaveCore.tidyName` strips region prefixes, divider runs, styled Unicode
   letters and all-caps, and returns the resolution (8K/4K/FHD/HD/SD) plus HDR/HEVC tags for

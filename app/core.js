@@ -53,7 +53,7 @@
     }).join(' ');
   }
   function tidyName(raw,context){
-    context=context||{};var original=String(raw==null?'':raw).trim(),s=original.replace(/([^\s\u02B0-\u02FF\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F])([\u02B0-\u02FF\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F]+)/g,'$1 $2').normalize('NFKC'),region='',quality='',tags=[],notes=[];
+    context=context||{};var original=String(raw==null?'':raw).trim(),s=original.replace(/([^\s\u02B0-\u02FF\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F])([\u02B0-\u02FF\u1D2C-\u1D6A\u1D9B-\u1DBF\u2070-\u209F]+)/g,'$1 $2').normalize('NFKC').replace(/\u026A/g,'i'),region='',quality='',tags=[],notes=[];
     function addQuality(token){for(var i=0;i<QUALITY.length;i++)if(QUALITY[i][1].test(token)){if(!quality||i<QUALITY.findIndex(function(q){return q[0]===quality;}))quality=QUALITY[i][0];return true;}return false;}
     function addTag(tag,list){list=list||tags;if(list.indexOf(tag)<0)list.push(tag);}
     s=s.replace(/[\p{So}\p{Cf}]/gu,' ').replace(/^[\s#=*~_.•·-]+|[\s#=*~_•·-]+$/g,'');var dropped='';
@@ -61,13 +61,15 @@
     // dropped when the group already names it, or when it is a region code on a live channel, so titles such as "CSI: Miami" keep their prefix.
     var prefix=/^[\[(]?\s*([^|:\[\]()]{1,12}?)\s*(?:[\])]\s*[|:-]?|\|)\s*/.exec(s);
     if(prefix&&prefix[0].length<s.length&&(prefix[0].indexOf('|')>=0||/^[\[(]/.test(prefix[0]))){if(/^[A-Z]{2,3}$/.test(prefix[1]))region=prefix[1];else addQuality(prefix[1]);s=s.slice(prefix[0].length);}
+    // Films often start with a two-letter service or language code: "NF - The Long Harbor".
+    if(context.kind==='movie')s=s.replace(/^[A-Z]{2} - (?=\S)/,'');
     var lead=/^([^:]{2,24}):\s+/.exec(s),groupWords=words(context.group);
     if(lead&&context.kind==='live'&&/^[A-Z]{2,3}$/.test(lead[1])){region=region||lead[1];dropped=lead[1];s=s.slice(lead[0].length);}
     else if(lead&&words(lead[1]).length&&words(lead[1]).every(function(w){return groupWords.indexOf(w)>=0;})){dropped=lead[1];s=s.slice(lead[0].length);}
     // Resolution tags count anywhere; looser words (HD, RAW, fps) only after the first word, so "Raw Deal" stays whole.
     var parts=s.split(/\s+/),kept=[];
     for(var i=0;i<parts.length;i++){
-      var part=parts[i],token=part.replace(/^[\[(]+|[\])]+$/g,''),first=!kept.length,fps=/^(\d{2,3})$/.test(token)&&/^fps$/i.test(parts[i+1]||'')?token:(/^(\d{2,3})fps$/i.exec(token)||[])[1];
+      var part=parts[i],token=part.replace(/^[\[(\/]+|[\])\/]+$/g,''),first=!kept.length,fps=/^(\d{2,3})$/.test(token)&&/^fps$/i.test(parts[i+1]||'')?token:(/^(\d{2,3})fps$/i.exec(token)||[])[1];
       if(fps&&!first){addTag(fps+' FPS',notes);if(/^\d+$/.test(token))i++;continue;}
       if(/^(8k|4k|uhd|2160p|4320p|1080[pi]|720p|576[pi]|480[pi])$/i.test(token)&&addQuality(token))continue;
       if(!first&&addQuality(token))continue;
@@ -76,7 +78,7 @@
       if(!first&&/^raw$/i.test(token)){addTag('RAW',notes);continue;}
       kept.push(part);
     }
-    s=kept.join(' ').replace(/[\[(]\s*[\])]/g,'').replace(/\s{2,}/g,' ').replace(/^[\s|:#=*~_.,•·–—-]+|[\s|:#=*~_,•·–—-]+$/g,'');
+    s=kept.join(' ').replace(/[\[(]\s*[\])]/g,'').replace(/\s{2,}/g,' ').replace(/^[\s|:#=*~_.,•·–—-]+|[\s|:#=*~_,•·–—\/-]+$/g,'');
     if(!/[\p{L}\p{N}]/u.test(s))return {name:original,region:region,quality:quality,tags:tags,notes:notes};
     // Capitals are judged on the words that remain plus a dropped prefix, so "SLING: 123 GO!" reads as shouting.
     return {name:shouting(dropped+' '+s)?smartCase(s):s,region:region,quality:quality,tags:tags,notes:notes};
