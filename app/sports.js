@@ -61,21 +61,24 @@
     return placed&&namesTeam(shown,teamKeys(t,college),college);
   }
   // The feed and playlists abbreviate networks differently; each row is one network.
-  var NETWORKS=[['fs1','fox sports 1'],['fs2','fox sports 2'],['nfl network','nfl net','nfln'],['nba tv','nbatv'],['mlb network','mlb net','mlbn'],['nhl network','nhl net','nhln'],['usa network','usa net','usa'],['cbs sports network','cbs sports net','cbssn'],['big ten network','big ten net','btn'],['sec network','sec net','secn'],['acc network','acc net','accn'],['espn2','espn 2'],['espnu','espn u'],['espnews','espn news'],['trutv','tru tv'],['prime video','amazon prime video','amazon prime'],['cw','the cw','cw network'],['nbcsn','nbc sports network'],['yes','yes network'],['golf channel','golf']];
+  var NETWORKS=[['fs1','fox sports 1'],['fs2','fox sports 2'],['nfl network','nfl net','nfln'],['nba tv','nbatv'],['mlb network','mlb net','mlbn'],['nhl network','nhl net','nhln'],['usa network','usa net','usa'],['cbs sports network','cbs sports net','cbssn'],['big ten network','big ten net','btn'],['sec network','sec net','secn'],['acc network','acc net','accn'],['espn2','espn 2'],['espnu','espn u'],['espnews','espn news'],['trutv','tru tv'],['prime video','amazon prime video','amazon prime'],['cw','the cw','cw network'],['nbcsn','nbc sports network'],['yes','yes network'],['msgsn','msg sportsnet','msg sports net'],['golf channel','golf']];
   // Local stations carry these with a number or city ("FOX 5 New York", "Boston ABC").
   var LOCAL=['abc','cbs','fox','nbc','cw'];
   // A local station's name followed by one of these is a different channel ("FOX News"); other networks allow only feed words
   // after the name, so "ESPN Deportes" and "Peacock Originals" stay out while "ESPN East" counts.
-  var SPINOFF=/ (news|newsnow|business|weather|deportes|sports|sport|soccer|classic|classics|plus|college|university|kids|family|movies|cinema|comedy|action|crime|mystery|drama|reality|life|nature|music|now|extra|alternate|localish|lx|originals?|nation|20 20) /;
-  var FEED=/^( (east|west|us|usa|tv|channel|network|feed|main|alt|vip|live|event))* $/;
+  var SPINOFF=/ (news|newsnow|business|weather|deportes|sports|sport|soccer|classic|classics|plus|college|university|kids|family|movies|cinema|comedy|action|crime|mystery|drama|reality|life|nature|music|now|extra|alternate|localish|lx|originals?|nation|forever|gold|sn|20 20) /;
+  // A three-digit number is a cable position ("MSG Sportsnet 635"), and "alt" may be numbered. Streaming services number their event feeds.
+  var FEED=/^( (east|west|us|usa|tv|channel|network|feed|main|alt( \d)?|vip|live|event|\d{3}))* $/;
+  var EVENT_FEED=/^( (ppv|\d{1,3}|fhd|uhd|hd|4k|60fps|50fps|us|usa|event|events|only|live))+ $/,STREAMERS=['netflix','peacock','prime video','amazon prime video','amazon prime','paramount'];
   function networkNames(name){var n=norm(name).trim(),row=NETWORKS.find(function(r){return r.indexOf(n)>=0;});return row||(n?[n]:[]);}
   // A channel's name as playlists write it, without a leading country code or trailing feed words, so "US ESPN HD" is ESPN.
   function plainNames(s){var bare=s;while(/ (hd|fhd|uhd|sd|4k|8k|hevc|h265|raw|backup|1080p|720p|2160p|60fps|50fps) $/.test(bare))bare=bare.replace(/ [a-z0-9]+ $/,' ');var local=bare.replace(/^ (us|usa|uk|ca|can|en) (?=[a-z0-9])/,' ');return local===bare?[bare]:[bare,local];}
-  function networkScore(shown,names){
+  function networkScore(shown,names,cities){
     var best=0;plainNames(shown).forEach(function(s){names.forEach(function(n){
       var key=' '+n+' ',at=s.indexOf(key),local=LOCAL.indexOf(n)>=0;if(s===key){best=60;return;}
       // "USA" and "YES" open too many unrelated names to count as anything but the whole name.
       if(at<0||n==='usa'||n==='yes'||n==='golf'||at>0&&!local)return;var rest=s.slice(at+key.length-1);
+      if(!local)cities.forEach(function(c){if(rest.indexOf(c)===0)rest=rest.slice(c.length-1);});if(STREAMERS.indexOf(n)>=0&&EVENT_FEED.test(rest)){best=Math.max(best,30);return;}
       if(local?SPINOFF.test(rest):!FEED.test(rest))return;best=Math.max(best,at?20:30);
     });});return best;
   }
@@ -89,7 +92,7 @@
     var nets=[];game.broadcasts.forEach(function(b){b.split('/').forEach(function(n){if(!/\+\s*$/.test(n)&&norm(n).trim().length>=2)nets.push({label:n.trim(),names:networkNames(n)});});});var out=[];
     function both(s,context){var h=norm(s);if(namesTeam(h,home.keys,college)&&namesTeam(h,away.keys,college))return true;if(!VERSUS.test(s)||!marked(game.league,norm(context)))return false;
       var halves=s.split(VERSUS).map(norm);return halves.slice(1).some(function(b,i){var a=halves[i];return sideNamed(a,home,true)&&sideNamed(b,away)||sideNamed(a,away,true)&&sideNamed(b,home);});}
-    var cities=[game.home.place,game.away.place].map(norm).filter(function(k){return k.trim().length>=3;}),seen=Object.create(null),others=0;
+    var cities=[game.home.place,game.away.place].map(norm).filter(function(k){return k.trim().length>=3;}),seen=Object.create(null),stations=Object.create(null),others=0,markets=0;
     // Libraries can hold tens of thousands of channels, so names that mention nothing relevant are skipped before the costlier tidying.
     var hints=home.keys.concat(away.keys,home.weak,away.weak);nets.forEach(function(n){hints=hints.concat(n.names);});hints=hints.map(function(k){return k.trim();});
     channels.forEach(function(x,index){
@@ -100,10 +103,12 @@
       var usable=!/^\W*ended\b/i.test(x.name)&&!otherLeague(game.league,raw,group)&&!wrongDate(x.name,game.start);
       if(usable&&score<90&&(both(x.name,x.name+' '+x.group)||both(label,x.name+' '+x.group)))take(90,'event');
       if(usable&&score<70&&(teamStream(game,game.home,x.name,raw+shown,group)||teamStream(game,game.away,x.name,raw+shown,group)))take(70,'team');
-      if(score<60)nets.forEach(function(n){var s=networkScore(shown,n.names);if(s>score){if(s<60&&mentions(shown,cities))s=50;else if(s<60&&/ (new york|los angeles) /.test(shown))s=40;take(s,'network');network=n.label;}});
+      if(score<60)nets.forEach(function(n){var s=networkScore(shown,n.names,cities);if(s>score){if(s<60&&n.names.some(function(k){return LOCAL.indexOf(k)>=0;})&&mentions(shown,cities))s=50;else if(s<60&&/ (new york|los angeles) /.test(shown))s=40;take(s,'network');network=n.label;}});
       if(score)out.push({item:x,score:score,index:index,reason:reason,network:network});
     });
-    return out.sort(function(a,b){return b.score-a.score||a.index-b.index;}).filter(function(m){var key=m.item.name+'\n'+m.item.group;if(seen[key])return false;seen[key]=true;return m.score>=40||++others<=5;}).slice(0,options.limit||20).map(function(m){return {item:m.item,score:m.score,reason:m.reason,network:m.network};});
+    return out.sort(function(a,b){return b.score-a.score||a.index-b.index;}).filter(function(m){var key=m.item.name+'\n'+m.item.group;if(seen[key])return false;seen[key]=true;
+      // Local stations repeat as backup feeds under one call sign (KNBC, WNYW); two of each are enough.
+      var sign=m.score<60&&(/\b[KW][A-Z]{2,3}\b/.exec(m.item.name)||[])[0];if(sign&&(stations[sign]=(stations[sign]||0)+1)>2)return false;return m.score>=50||(m.score>=40?++markets<=4:++others<=5);}).slice(0,options.limit||20).map(function(m){return {item:m.item,score:m.score,reason:m.reason,network:m.network};});
   }
   return {LEAGUES:LEAGUES,league:league,scoreboardUrl:scoreboardUrl,parseScoreboard:parseScoreboard,sortGames:sortGames,matchChannels:matchChannels};
 });

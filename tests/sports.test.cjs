@@ -47,3 +47,8 @@ const tbd=S.parseScoreboard({events:[event('10','pre','2026-10-25T20:00Z',team('
 test('headings, repeats and lookalikes are left out, and local stations favour the teams\' cities',()=>{const game=onAir('nfl',['FOX','Tele']);game.home.place='Lakeside';
 const list=[live('h','##### FOX #####'),live('t','Tele El Salvador'),...Array.from({length:9},(_,i)=>live('o'+i,'FOX '+(20+i)+' Town '+i)),live('ny','FOX 5 New York'),live('city','FOX 13 Lakeside'),live('main','FOX','US'),live('again','FOX','US'),live('show','FOX 20/20'),live('dance','Lakeside Otters Cheerleaders','NFL')];
 assert.deepEqual(ids(S.matchChannels(game,list,{},{now:game.start})),['main','city','ny','o0','o1','o2','o3','o4']);});
+test('streaming event feeds, city names and cable positions still count as the broadcaster',()=>{const pick=(net,list)=>{const game=onAir('nhl',[net]);game.home.place='Lakeside';return ids(S.matchChannels(game,list,{},{now:game.start}));};
+assert.deepEqual(pick('Netflix',[live('a','NETFLIX 02 (FHD@60FPS) USA EVENTS ONLY'),live('b','Netflix Stories')]),['a']);assert.deepEqual(pick('Peacock',[live('a','US: PEACOCK PPV 1'),live('b','Peacock Original 1')]),['a']);
+assert.deepEqual(pick('NESN',[live('a','US: NESN LAKESIDE HD'),live('b','NESN Nation')]),['a']);assert.deepEqual(pick('MSGSN',[live('a','MSG SPORTSNET 635'),live('b','MSG Sportszone')]),['a']);assert.deepEqual(pick('MSG',[live('a','MSG ALT-1'),live('b','MSG Western')]),['a']);
+assert.deepEqual(pick('CW',[live('a','CW 11 New York'),live('b','CW FOREVER'),live('c','CW GOLD')]),['a']);
+assert.deepEqual(pick('NBC',['A','D','H','S'].map(x=>live(x,'NBC 4 WNBC New York ('+x+')')).concat(live('sn','NBC SN'))),['A','D']);});
