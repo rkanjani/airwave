@@ -1,7 +1,7 @@
 (function(root,factory){var api=factory();if(typeof module==='object')module.exports=api;else root.AirwavePlayer=api;})(this,function(){
   'use strict';
   // Own every callback by playback generation. Closing or switching invalidates old work.
-  function Player(options){this.native=typeof window!=='undefined'&&window.AirwavePlatform&&window.AirwavePlatform.native;this.hls=null;this.video=options.video;this.av=options.av||null;this.emit=options.emit||function(){};this.title=options.title||function(item){return item.name;};this.isFavorite=options.isFavorite||function(){return false;};this.diagnose=options.diagnose||null;this.gap=options.gap!=null?options.gap:1500;this.retryDelay=options.retryDelay!=null?options.retryDelay:4000;this.avOpen=false;this.avClosed=0;this.generation=0;this.active=false;this.preparing=false;this.timer=null;this.resumeAt=0;this.listeners=[];}
+  function Player(options){this.native=typeof window!=='undefined'&&window.AirwavePlatform&&window.AirwavePlatform.native;this.hls=null;this.video=options.video;this.av=options.av||null;this.emit=options.emit||function(){};this.title=options.title||function(item){return item.name;};this.isFavorite=options.isFavorite||function(){return false;};this.diagnose=options.diagnose||null;this.gap=options.gap!=null?options.gap:300;this.settle=options.gap!=null?options.gap:1500;this.retryDelay=options.retryDelay!=null?options.retryDelay:1000;this.timing=null;this.avOpen=false;this.avClosed=0;this.generation=0;this.active=false;this.preparing=false;this.timer=null;this.resumeAt=0;this.listeners=[];}
   Player.prototype.close=function(){
     if(this.native&&this.active)window.AirwavePlatform.request('stop').catch(function(){});if(this.hls){this.hls.destroy();this.hls=null;}this.generation++;this.active=false;clearTimeout(this.timer);clearTimeout(this.slow);this.timer=null;
     this.release();
@@ -22,11 +22,11 @@
       if(!alive())return;var reason=Player.reason(cause);self.close();
       if(!self.diagnose){self.emit('error',GENERIC);return;}
       var after=self.generation;self.emit('loading','Checking the stream…');
-      Promise.resolve().then(function(){return self.diagnose(item.url,{reason:reason,waited:limit,wait:Math.max(0,self.avClosed+self.gap-Date.now())});}).then(null,function(){return null;}).then(function(text){if(self.generation===after&&!self.active)self.emit('error',text||GENERIC);});
+      Promise.resolve().then(function(){return self.diagnose(item.url,{reason:reason,waited:limit,wait:Math.max(0,self.avClosed+self.settle-Date.now())});}).then(null,function(){return null;}).then(function(text){if(self.generation===after&&!self.active)self.emit('error',text||GENERIC);});
     }
     if(this.native){window.__airwaveNativePlayback=function(event,data,token){if(token===g&&alive())self.emit(event,data);};window.AirwavePlatform.request('play',{url:item.url,id:item.id,kind:item.kind,resume:this.resumeAt,token:g,title:this.title(item),favorite:!!this.isFavorite(item)}).then(function(){if(alive()){self.preparing=false;}}).catch(fail);return;}
     this.timer=setTimeout(function(){fail('timeout');},limit*1000);this.emit('loading','Connecting…');
-    if(this.av){this.connect(item.url,alive,fail,2,0);return;}
+    if(this.av){this.timing={pressed:Date.now(),attempts:0,opened:0,playing:0};this.connect(item.url,alive,fail,0,this.avClosed);return;}
     this.slow=setTimeout(function(){if(alive()&&self.preparing)self.emit('loading','Still connecting. The provider may be freeing the last stream…');},10000);
     var v=this.video;
     function listen(name,fn){v.addEventListener(name,fn);self.listeners.push([name,fn]);}
@@ -47,26 +47,36 @@
     v.src=item.url;var result=v.play();if(result&&result.catch)result.catch(fail);
   };
   // Providers often allow one connection per account and free it a moment after the player lets go. AVPlay therefore opens the
-  // provider link itself (no extra request first), waits out the gap after the previous stream, and if the provider refuses the
-  // start, lets go and tries twice more, 4 then 8 seconds later, one connection at a time. Surfing quickly only opens the channel that is still selected after the gap.
-  Player.prototype.connect=function(url,alive,fail,retries,delay){
-    var self=this,done=false,wait=Math.max(delay,this.avClosed+this.gap-Date.now());
-    function failed(cause){if(done||!alive())return;done=true;if(retries>0&&self.preparing){self.release();self.emit('loading','Reconnecting…');self.connect(url,alive,fail,retries-1,delay?delay*2:self.retryDelay);}else fail(cause);}
-    function go(){if(alive())self.start(url,alive,failed);}
+  // provider link itself (no extra request first), a short gap after the previous stream, which also means surfing quickly only
+  // opens the channel still selected. A refused start lets go and tries again after 0.5, 0.5, 1, 2 and 8 seconds, one connection at a time.
+  // When a switch only works on a retry, the gap grows to what this provider needed, so later switches wait once instead of being refused.
+  Player.prototype.connect=function(url,alive,fail,attempt,previous){
+    var self=this,done=false,wait=Math.max(attempt?RETRIES[attempt-1]*this.retryDelay:0,this.avClosed+this.gap-Date.now()),opened=0;
+    function failed(cause){if(done||!alive())return;done=true;if(attempt<RETRIES.length&&self.preparing){self.release();self.emit('loading','Reconnecting…');self.connect(url,alive,fail,attempt+1,previous);}else fail(cause);}
+    function started(){if(attempt&&previous&&opened-previous<=LONGEST_GAP)self.gap=Math.max(self.gap,opened-previous);}
+    function go(){if(!alive())return;opened=Date.now();self.timing.attempts++;self.timing.opened=opened;self.start(url,alive,failed,attempt<4,started);}
     if(wait>0)setTimeout(go,wait);else go();
   };
-  Player.prototype.start=function(url,alive,fail){
-    var self=this;
+  Player.prototype.start=function(url,alive,fail,quick,started){
+    var self=this,early=false,at=this.resumeAt*1000;
     try{
       this.avOpen=true;this.av.open(url);
-      // AVPlay waits for 10 s of media before it starts unless told otherwise; 4 s is the smallest amount Samsung allows.
-      try{this.av.setBufferingParam('PLAYER_BUFFER_FOR_PLAY','PLAYER_BUFFER_SIZE_IN_SECOND',START_BUFFER);}catch(e){}
+      // AVPlay waits for 10 s of media before it starts unless told otherwise; 4 s is the smallest amount Samsung allows, and a
+      // live channel sent at its own speed takes that long to fill it. The buffering timeout ends the wait with whatever has
+      // arrived. It is put back once playing, so a stall still refills properly. Later retries start without it, in case it is the problem.
+      this.tune('setBufferingParam',['PLAYER_BUFFER_FOR_PLAY','PLAYER_BUFFER_SIZE_IN_SECOND',START_BUFFER]);
+      this.tune('setBufferingParam',['PLAYER_BUFFER_FOR_RESUME','PLAYER_BUFFER_SIZE_IN_SECOND',START_BUFFER]);
+      this.tune('setTimeoutForBuffering',[quick?START_WAIT:STALL_WAIT]);
+      // A saved position set before preparing is the first thing buffered. Seeking after the start would throw a full buffer away.
+      if(at>0)early=this.tune('seekTo',[at]);
       this.av.setDisplayRect(0,0,1920,1080);this.av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX');
       this.av.setListener({onbufferingstart:function(){if(alive())self.emit('loading','Buffering…');},onbufferingprogress:function(percent){if(alive()&&self.preparing&&percent>0&&percent<100)self.emit('loading','Buffering '+Math.round(percent)+'%');},onbufferingcomplete:function(){if(alive())self.emit('ready');},oncurrentplaytime:function(ms){if(alive())self.emit('time',{time:ms/1000,duration:self.av.getDuration()/1000});},onsubtitlechange:function(duration,text){if(alive())self.emit('subtitle',text);},onstreamcompleted:function(){if(alive()){self.close();self.emit('ended');}},onerror:fail});
-      this.av.prepareAsync(function(){if(!alive())return;clearTimeout(self.timer);self.preparing=false;try{self.av.play();if(self.resumeAt>0&&self.av.getDuration()>self.resumeAt*1000)self.av.seekTo(self.resumeAt*1000);self.emit('playing');}catch(e){fail();}},fail);
+      this.av.prepareAsync(function(){if(!alive())return;clearTimeout(self.timer);self.preparing=false;try{self.av.play();if(at>0&&!(early&&Math.abs(self.av.getCurrentTime()-at)<15000)&&self.av.getDuration()>at)self.av.seekTo(at);self.tune('setTimeoutForBuffering',[STALL_WAIT]);self.timing.playing=Date.now();if(started)started();self.emit('playing');}catch(e){fail();}},fail);
     }catch(e){fail();}
   };
-  var GENERIC='Unable to play this stream. Check the link, connection, and supported video format.',START_BUFFER=4;
+  // Settings a firmware may not have: a refusal leaves its default in place.
+  Player.prototype.tune=function(name,args){try{this.av[name].apply(this.av,args);return true;}catch(e){return false;}};
+  var GENERIC='Unable to play this stream. Check the link, connection, and supported video format.',START_BUFFER=4,START_WAIT=1,STALL_WAIT=20,RETRIES=[0.5,0.5,1,2,8],LONGEST_GAP=6000;
   // Statuses providers use for "too many connections". 401 and 403 can mean that too, so the account is asked first.
   var LIMIT={429:1,458:1,509:1};
   // What a failure looked like to the player: a timeout, a format it can't decode, a connection it couldn't make, or something else.

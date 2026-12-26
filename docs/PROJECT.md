@@ -94,11 +94,12 @@ AVPlayer frames of up to 960×960 through VideoToolbox's low-latency super-resol
 display layer over the player's own picture; larger, HDR and AirPlay titles keep the plain picture. Samsung remote keys are registered
 when the corresponding APIs exist. Search results start playback directly. Browser playback uses native video or HLS.js.
 Callbacks are guarded by playback generation so abandoned streams cannot restart.
-On Samsung, AVPlay starts once 4 s of media has buffered (Samsung's minimum; the default is 10 s) and shows buffering
-progress. A failed start names its cause: the provider's stream limit, an expired or rejected account, a missing
+On Samsung, AVPlay starts once 4 s of media has buffered (Samsung's minimum; the default is 10 s) or after 1 s of
+buffering, whichever is first, and shows buffering progress. A saved position is set before preparing, so it is buffered
+once. Switching channels waits 0.3 s, or as long as the provider turned out to need, and refused starts retry quickly. A failed start names its cause: the provider's stream limit, an expired or rejected account, a missing
 channel, a server or network failure, or a format the TV can't decode. For links shaped `/live/<user>/<pass>/<id>`
 (also `/movie/`, `/series/` or no prefix) the cause comes from the stream host's own `player_api.php` account report;
-otherwise from one request to the stream link. The check runs only after AVPlay's retries give up and the 1.5 s gap has
+otherwise from one request to the stream link. The check runs only after AVPlay's retries give up and 1.5 s has
 passed, so it never holds a provider connection alongside the player.
 In Chrome, `app/cast.js` adds a Cast button once a device is found; while casting, the same
 controls drive the receiver and disconnecting resumes locally. iOS uses the Cast SDK's own
@@ -235,6 +236,7 @@ no earlier Git history, tag, merged PR or removal record to reconstruct here.
 | 2026-12-26 | Pinned channels became picture cards between the scores and the guide; pages dropped headings and totals, and Movies gained search and sorting | branch `claude/project-thread-6eihez` |
 | 2026-12-26 | TV Shows page: provider series and playlist episodes with seasons, versions, Continue watching, search and sorting | branch `claude/project-thread-nnqwha` |
 | 2026-12-26 | A translucent restyle on a slate background was tried on a Samsung Frame and removed; the interface is solid on black again, with compact menus | branch `claude/project-thread-5sv4bk` |
+| 2026-12-26 | Samsung streams start after at most 1 s of buffering, switch channels after 0.3 s and retry refusals sooner | `COMMIT` |
 
 The initial import is evidence of the current implementation, not a claim that all its
 features were originally written in that commit. Pre-import observations are recorded
