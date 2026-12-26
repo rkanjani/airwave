@@ -236,7 +236,7 @@ no earlier Git history, tag, merged PR or removal record to reconstruct here.
 | 2026-12-26 | Pinned channels became picture cards between the scores and the guide; pages dropped headings and totals, and Movies gained search and sorting | branch `claude/project-thread-6eihez` |
 | 2026-12-26 | TV Shows page: provider series and playlist episodes with seasons, versions, Continue watching, search and sorting | branch `claude/project-thread-nnqwha` |
 | 2026-12-26 | A translucent restyle on a slate background was tried on a Samsung Frame and removed; the interface is solid on black again, with compact menus | branch `claude/project-thread-5sv4bk` |
-| 2026-12-26 | Samsung streams start after at most 1 s of buffering, switch channels after 0.3 s and retry refusals sooner | `COMMIT` |
+| 2026-12-26 | Samsung streams start after at most 1 s of buffering, switch channels after 0.3 s and retry refusals sooner | `4844d40` |
 
 The initial import is evidence of the current implementation, not a claim that all its
 features were originally written in that commit. Pre-import observations are recorded
